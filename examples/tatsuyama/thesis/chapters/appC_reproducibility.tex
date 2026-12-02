@@ -11,11 +11,13 @@
 内容 & スクリプト / データ \\
 \midrule
 和の観測量の厳密な分散 & \texttt{crm\_pauli\_sum\_variance.py}、\texttt{crm\_exact\_gain.jl} \\
-厳密な目標状態の 80 系の総当たり & \texttt{crm\_2d\_ed\_fid\_table.jl} / \texttt{crm\_edfid\_all.tsv} \\
-系の大きさと分散低減率(表\ref{tab:size}) & \texttt{crm\_mps\_scaling.jl} / \texttt{crm\_mps\_scaling\_results.tsv} \\
-$n_m$ 依存性 & \texttt{crm\_param\_sweep.jl} / \texttt{crm\_sweep\_nm.tsv}、\texttt{crm\_sweep\_U.tsv} \\
-UHF、変分 MPS & \texttt{crm\_phf.py}、\texttt{crm\_mps\_lowchi.jl} \\
-図\ref{fig:nm}、図\ref{fig:global} & \texttt{crm\_fig\_thesis\_v2.py} \\
+厳密な目標状態の 80 系の総当たり(図\ref{fig:indicators}) & \texttt{crm\_2d\_ed\_fid\_table.jl} / \texttt{crm\_edfid\_all.tsv} \\
+系の長さ $L=8$〜$128$(図\ref{fig:size}) & \texttt{crm\_site\_resolved.jl} / \texttt{crm\_site\_resolved\_results.tsv} \\
+$n_m$ 依存性(図\ref{fig:nm}) & \texttt{crm\_param\_sweep.jl} / \texttt{crm\_sweep\_nm.tsv} \\
+近似参照状態の比較(図\ref{fig:priorsU}、表\ref{tab:sumobs}) & \texttt{crm\_varsym\_compare.py} / \texttt{crm\_varsym\_compare.out}、\texttt{crm\_mps\_lowchi.jl} \\
+MPS の量子数ごとの Schmidt 分解 & \texttt{crm\_mps\_lowchi\_sectors.jl} / \texttt{crm\_mps\_lowchi\_sectors.log} \\
+図\ref{fig:nm} & \texttt{crm\_fig\_thesis\_v2.py} \\
+図\ref{fig:size}、\ref{fig:indicators}、\ref{fig:priorsU} & \texttt{crm\_fig\_thesis\_v3.py} \\
 粒子正孔対称性の確認 & \texttt{crm\_particle\_hole\_check.py} \\
 \bottomrule
 \end{tabular}
