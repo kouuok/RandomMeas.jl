@@ -1,0 +1,244 @@
+% =====================================================================
+\chapter{模型と計算手法}
+\label{ch:model}
+% =====================================================================
+
+\section{ハバード模型}
+\label{sec:hubbard}
+
+\subsection{模型}
+本研究で扱うのは、格子上の電子のハバード模型\cite{hubbard1963}
+\begin{equation}
+  H=-t\sum_{\langle ij\rangle,\sigma}\bigl(\cd_{i\sigma}c_{j\sigma}+\mathrm{h.c.}\bigr)+U\sum_i n_{i\up}n_{i\dn}-\mu\sum_{i}n_i
+  \label{eq:hubbard}
+\end{equation}
+である。$c_{i\sigma}$ はサイト $i$、スピン $\sigma\in\{\up,\dn\}$ の電子の消滅演算子、$n_{i\sigma}=\cd_{i\sigma}c_{i\sigma}$、$n_i=n_{i\up}+n_{i\dn}$ で、$\langle ij\rangle$ は隣接するサイトの組を表す。第 1 項は電子が隣のサイトへ飛び移る運動エネルギー、第 2 項は同じサイトに 2 個の電子がいるときのクーロン反発である。全体を通じて $t=1$ とする。$\mu=U/2$ のとき、二部格子(すべての結合が 2 つの副格子をつなぐ格子)上で粒子数がサイト数に等しい\emph{半充填}になる。本研究では半充填だけを扱う。
+
+格子は 1 次元の鎖(開放端・周期境界)と、小さな 2 次元の系(幅 $W$ のシリンダーとトーラス)を使う。
+
+\subsection{強結合の極限と超交換}
+半充填で $U\gg t$ のとき、二重占有はエネルギー $U$ を要するので抑えられ、各サイトにほぼ 1 個の電子が局在する(Mott 絶縁体)。残ったスピンの自由度の間には、2 次の摂動で
+\begin{equation}
+  H_{\rm eff}=J\sum_{\langle ij\rangle}\Bigl(\Sv_i\cdot\Sv_j-\tfrac14n_in_j\Bigr),\qquad J=\frac{4t^2}{U}
+  \label{eq:heisenberg}
+\end{equation}
+の反強磁性的な相互作用(超交換\cite{anderson1959})が働く。Hellmann--Feynman の定理 $\partial E_0/\partial U=\sum_i\ev{n_{i\up}n_{i\dn}}$ を式\eqref{eq:heisenberg}のエネルギーに当てはめると、強結合での二重占有率は
+\begin{equation}
+  d\equiv\ev{n_{i\up}n_{i\dn}}\simeq\frac{4t^2}{U^2}\sum_{j\in\partial i}\frac12\Bigl(\frac14-\ev{\Sv_i\cdot\Sv_j}\Bigr)
+  \label{eq:d-strong}
+\end{equation}
+となる($\partial i$ はサイト $i$ の隣、1 次元では $\tfrac12\sum_{j\in\partial i}$ が 1 本分の結合になる)。$\frac14-\ev{\Sv_i\cdot\Sv_j}$ は 2 つのスピンが一重項を組む確率に比例するので、\textbf{二重占有は隣どうしのスピンがどれだけ一重項を組んでいるかを測っている}。この関係は第\ref{sec:obsdep}節で平均場近似の誤差を解析するときに使う。
+
+\section{Jordan--Wigner 変換}
+\label{sec:jw}
+電子の模型を量子ビットで扱うため、軌道(サイトとスピンの組)に一列に番号を振り、Jordan--Wigner 変換
+\begin{equation}
+  c_q=\Bigl(\prod_{k<q}Z_k\Bigr)\frac{X_q+iY_q}{2}
+\end{equation}
+で写す。$X,Y,Z$ はパウリ行列である。前に付いた $Z$ の積(JW 弦)が、フェルミオンの反交換関係を再現する。占有数は $n_q=(1-Z_q)/2$、すなわち $Z_q=1-2n_q$ である。本研究では各サイトの $\up$ と $\dn$ を隣り合う量子ビットに置き、2 次元の系はシリンダーの円周方向に沿って蛇行するように並べる。
+
+この写像のもとで、密度やスピンの $z$ 成分の観測量は $Z$ だけの短いパウリ文字列になる。例えば
+\begin{equation}
+  Z_{i\up}Z_{i\dn}=1-2n_i+4n_{i\up}n_{i\dn},\qquad
+  n_{i\up}n_{i\dn}=\tfrac14\bigl(1-Z_{i\up}-Z_{i\dn}+Z_{i\up}Z_{i\dn}\bigr),\qquad
+  S^z_i=\tfrac14\bigl(Z_{i\dn}-Z_{i\up}\bigr)
+  \label{eq:docc-pauli}
+\end{equation}
+である。半充填では $\ev{n_i}=1$ なので(付録\ref{app:ph})、オンサイトの $ZZ$ 相関と二重占有率は $\ev{Z_{i\up}Z_{i\dn}}=4d-1$ で 1 対 1 に対応する。本論文では、オンサイトの $Z_{i\up}Z_{i\dn}$ を「電荷の量」、隣のサイトの $Z_{i\up}Z_{j\up}$ や $S^z_iS^z_j$ を「スピンの量」と呼ぶ。
+
+\section{Classical shadow 法}
+\label{sec:shadow}
+
+\subsection{プロトコル}
+$N$ 量子ビットの状態 $\rho$ の各量子ビットについて、基底 $b_q\in\{X,Y,Z\}$ を独立に一様に選んで測る。基底の組 $u=(b_1,\dots,b_N)$ を\emph{設定}と呼ぶ。設定を $n_u$ 通り選び、それぞれで $n_m$ 回測る(総ショット数 $n_un_m$)。
+
+台 $A$($\lvert A\rvert$ 個の量子ビット)のパウリ文字列 $P=\bigotimes_{q\in A}\sigma_{a_q}$ の推定値は、1 つの設定 $u$ と測定結果 $s_q\in\{\pm1\}$ について
+\begin{equation}
+  X(P;u,s)=3^{\lvert A\rvert}\Bigl(\prod_{q\in A}s_q\Bigr)\,\mathbf 1[\forall q\in A:\ b_q=a_q]
+  \label{eq:snapshot}
+\end{equation}
+である。$\mathbf 1[\cdots]$ は条件が成り立てば 1、成り立たなければ 0 を返す関数である。基底が台の上ですべて一致したとき(確率 $3^{-\lvert A\rvert}$)だけ $3^{\lvert A\rvert}$ 倍された値を返し、それ以外は $0$ を返す。この $3^{\lvert A\rvert}$ 倍により、平均が $\Tr[P\rho]$ に一致する。
+
+\subsection{分散}
+1 つの設定での $n_m$ ショットの平均を $\bar X(u)$ と書く。基底が一致した設定では $\prod_q s_q$ は平均 $x\equiv\Tr[P\rho]$、分散 $1-x^2$ の $\pm1$ の確率変数である。全分散の公式(分散 $=$ 条件付き分散の平均 $+$ 条件付き平均の分散)で、設定の選び方による揺らぎとショットの揺らぎに分けると
+\begin{equation}
+  n_u\Var[\text{標準}]=\underbrace{(3^{\lvert A\rvert}-1)x^2}_{\text{基底のくじ}}+\underbrace{\frac{3^{\lvert A\rvert}(1-x^2)}{n_m}}_{\text{ショット雑音 }v_s}
+  \label{eq:var-std}
+\end{equation}
+となる。第 1 項は、基底が当たるか外れるかで推定値が $3^{\lvert A\rvert}x$ と $0$ の間を行き来することによる。これが classical shadow 法の分散の大部分を占め、台が大きいほど指数的に大きくなる。
+
+\section{Common randomized measurements 法}
+\label{sec:crm}
+
+\subsection{定義と不偏性}
+CRM 法\cite{vermersch2024}は、古典計算で作った近似参照状態 $\sigma$ を使って、実験の影 $\hat\rho^{(r)}$ から「同じ設定 $u^{(r)}$ で $\sigma$ を測ったときの影」$\sigma^{(r)}$ を引き、$\sigma$ を足し戻す:
+\begin{equation}
+  \hat\rho^{(r)}_\sigma=\hat\rho^{(r)}-\sigma^{(r)}+\sigma .
+  \label{eq:crm}
+\end{equation}
+$\sigma^{(r)}$ は近似参照状態を\emph{標本にせず}、古典計算で求めた厳密な出力確率から作る(元論文の式(3))。設定について平均すると $\mathbb E[\hat\rho^{(r)}]=\rho$、$\mathbb E[\sigma^{(r)}]=\sigma$ なので、$\sigma$ をどう選んでも推定は偏らない。
+
+パウリ文字列 $P$ について書けば、1 つの設定での CRM 法の推定値は
+\begin{equation}
+  3^{\lvert A\rvert}\,\mathbf 1[\text{一致}]\,\bigl(\bar m-y\bigr)+y,\qquad y\equiv\Tr[P\sigma]
+\end{equation}
+である($\bar m$ は一致した設定での $\pm1$ の出力の積の平均)。実装に必要なのは近似参照状態の期待値 $y$ だけで、$\sigma$ が混合状態でも構わない。
+
+\subsection{分散と分散低減率}
+\label{sec:gain}
+CRM 法では、基底のくじの揺らぎが $x$ ではなく外れ $\Delta\equiv x-y$ に比例するようになり、ショット雑音はそのまま残る:
+\begin{equation}
+  n_u\Var[\text{CRM}]=(3^{\lvert A\rvert}-1)\Delta^2+\frac{3^{\lvert A\rvert}(1-x^2)}{n_m}.
+  \label{eq:var-crm}
+\end{equation}
+これは元論文の単一パウリ文字列の厳密な分散(arXiv 版の付録 B.1 の式(25)、PRX Quantum 版の付録 C.1 の式(C7))である\cite{vermersch2024}。標準の classical shadow 法との分散の比を\emph{分散低減率}と呼ぶ:
+\begin{equation}
+  \boxed{\ G\equiv\frac{\Var[\text{標準}]}{\Var[\text{CRM}]}=\frac{(3^{\lvert A\rvert}-1)x^2+v_s}{(3^{\lvert A\rvert}-1)\Delta^2+v_s},\qquad v_s=\frac{3^{\lvert A\rvert}(1-x^2)}{n_m}\ }
+  \label{eq:gain}
+\end{equation}
+新しい法則ではなく、元論文の式の比である。この式から次のことが読み取れる。
+\begin{enumerate}
+  \item \textbf{分散低減率を決めるのは観測量ごとの外れ $\Delta$ である。} 近似参照状態の大域的な忠実度は式に現れない。
+  \item \textbf{損得の境目は $\lvert\Delta\rvert=\lvert x\rvert$ である}(元論文 II.C 節)。$y/x$ で言えば $0<y/x<2$ なら得をし($G>1$)、近似参照状態の値が真の値の 2 倍を超えるか符号が逆なら損をする($G<1$)。
+  \item \textbf{上限がある。} 近似参照状態が完全($\Delta=0$)でもショット雑音は消えないので
+  \begin{equation}
+    G_{\max}=1+n_m\frac{(3^{\lvert A\rvert}-1)x^2}{3^{\lvert A\rvert}(1-x^2)}
+    \label{eq:gmax}
+  \end{equation}
+  で頭打ちになる。本論文ではこれを\emph{天井}と呼ぶ。$\lvert x\rvert\to1$ で天井は発散する。
+  \item \textbf{設定の数 $n_u$ は比で約分される。} したがって $G$ は「同じ精度を得るのに必要な設定の数を何分の 1 にできるか」を表す。
+  \item \textbf{1 設定 1 ショット($n_m=1$)では天井が低い。} そのときの天井は $G_{\max}(n_m=1)=(1-x^2/3^{\lvert A\rvert})/(1-x^2)\approx1/(1-x^2)$ にとどまる。CRM 法の利点は、設定の切り替えにコストがかかり 1 設定あたり多くのショットを取る実験で大きい。
+\end{enumerate}
+
+相対誤差 $\varepsilon\equiv\Delta/x$ と、基底のくじとショット雑音の比 $g\equiv(3^{\lvert A\rvert}-1)x^2/v_s$ を使うと
+\begin{equation}
+  G=\frac{g+1}{\varepsilon^2g+1},\qquad\frac1G\simeq\varepsilon^2+\frac1{G_{\max}}
+  \label{eq:two-regime}
+\end{equation}
+と書ける。分散低減率は、近似参照状態の相対誤差で決まる部分($1/\varepsilon^2$)と、ショット雑音で決まる部分($G_{\max}$)の小さい方に支配される。
+
+\subsection{元論文における忠実度の役割}
+\label{sec:fidelity-paper}
+元論文は、多コピー観測量(例えば純度やエントロピーの多項式近似)について、Hilbert--Schmidt 距離で書いた分散の上界を与え、純粋な近似参照状態 $\ket\phi$ なら忠実度 $F=\bra\phi\rho\ket\phi\ge1/2$ を良し悪しの目安に使っている。本研究が扱うのは単一コピーの局所観測量で、観測量の台に縮約した近似参照状態は一般に混合状態になる。この設定では忠実度は分散低減率を決めない(第\ref{ch:results}章)。両者は扱う対象が違うだけで、矛盾しない。
+
+\subsection{和の観測量の厳密な分散}
+\label{sec:sumvar}
+二重占有\eqref{eq:docc-pauli}やスピン相関 $\ev{S^z_iS^z_j}$ のように、複数のパウリ項の和で書かれる観測量
+\begin{equation}
+  O=\sum_k c_kP_k,\qquad x_k=\Tr[P_k\rho],\quad y_k=\Tr[P_k\sigma],\quad \Delta_k=x_k-y_k
+\end{equation}
+では、同じ設定で同時に当たる項の組が分散に寄与する。2 つの項 $P_k,P_l$ が\emph{両立する}とは、共通の量子ビットの上でパウリ文字が等しいことをいう。両立する項は同じ設定で同時に「当たる」ことができ、その確率は $3^{-\lvert A_k\cup A_l\rvert}$ である。両立しない項は同時には当たらない。
+
+\begin{proposition}\label{prop:sumvar}
+1 つの設定と $n_m$ ショットからなる推定量について、
+\begin{align}
+  n_u\Var[\text{標準}]&=\sum_{k,l\ \text{両立}}c_kc_l\,3^{\lvert A_k\cap A_l\rvert}\Bigl[\frac{\ev{P_kP_l}}{n_m}+\Bigl(1-\frac1{n_m}\Bigr)x_kx_l\Bigr]-\Bigl(\sum_kc_kx_k\Bigr)^2,\label{eq:sumvar-std}\\
+  n_u\Var[\text{CRM}]&=\sum_{k,l\ \text{両立}}c_kc_l\,3^{\lvert A_k\cap A_l\rvert}\Bigl[\frac{\ev{P_kP_l}-x_kx_l}{n_m}+\Delta_k\Delta_l\Bigr]-\Bigl(\sum_kc_k\Delta_k\Bigr)^2.\label{eq:sumvar-crm}
+\end{align}
+ここで $\ev{P_kP_l}=\Tr[P_kP_l\rho]$ で、両立する項の積は共通の量子ビットで恒等になるので、それ自体が台 $A_k\triangle A_l$ のパウリ文字列である。
+\end{proposition}
+導出は付録\ref{app:sumvar}に示す。単一の項では式\eqref{eq:var-std}・\eqref{eq:var-crm}に戻る。CRM 法の分散には、合計の外れ $\sum_kc_k\Delta_k$ ではなく\emph{項ごとの外れ}の積 $\Delta_k\Delta_l$ が入る。したがって、合計の値が正しくても、項ごとの誤差が打ち消し合っている近似参照状態は損をしうる(第\ref{sec:obsdep}節)。
+
+\section{近似参照状態の構築}
+\label{sec:priors}
+
+本研究で比べる近似参照状態を表\ref{tab:priors}にまとめる。
+
+\begin{table}[t]
+\centering\small
+\caption{本研究で比べる近似参照状態。「厳密な状態」は、作るのに真の基底状態が要るかどうか。}
+\label{tab:priors}
+\begin{tabular}{@{}llll@{}}
+\toprule
+名前 & 中身 & 厳密な状態 & スピン回転の対称性 \\
+\midrule
+UHF & 非制限 Hartree--Fock の Slater 行列式 & 不要 & 破る \\
+UHF-sym & UHF をスピン回転で平均した混合状態 & 不要 & 保つ \\
+切断 MPS & 厳密な状態を結合次元 $\chi$ に切り詰めたもの & 必要 & 保つことが多い \\
+変分 MPS & 結合次元を $\chi$ に制限した DMRG の基底状態 & 不要 & 破ることがある \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{非制限 Hartree--Fock 近似(UHF)}
+UHF は、相互作用を平均場
+\begin{equation}
+  n_{i\up}n_{i\dn}\to\ev{n_{i\up}}n_{i\dn}+n_{i\up}\ev{n_{i\dn}}-\ev{n_{i\up}}\ev{n_{i\dn}}
+\end{equation}
+で置き換えた 1 体ハミルトニアンを自己無撞着に解いて得る。ハバード模型の相互作用は同じサイトの $\up$ と $\dn$ の間にしか働かないので、スピンを $z$ 方向にそろえた UHF ではフォック項(交換項)が消え、上の置き換えがそのまま Hartree--Fock 近似になる。本論文で「平均場近似」と呼ぶのはこの UHF である。初期値を Néel 配置にとると、副格子ごとに磁化 $\pm m$ を持つ解に落ちる。
+
+UHF の状態はスピンごとの Slater 行列式なので、期待値はスピンごとの相関行列 $C^{\sigma}_{pq}=\ev{\cd_{p\sigma}c_{q\sigma}}$ から Wick の定理で求まる。例えば
+\begin{align}
+  \ev{Z_{p}}&=1-2C_{pp},\\
+  \ev{Z_{p}Z_{q}}&=1-2C_{pp}-2C_{qq}+4\bigl(C_{pp}C_{qq}-C_{pq}C_{qp}\bigr)\quad(\text{同じスピン})
+\end{align}
+で、行列積状態を経由せずに任意の大きさの系で $O(N^3)$ の計算量で扱える。
+
+\subsection{スピン回転で平均した近似参照状態(UHF-sym)}
+\label{sec:rotavg}
+真の基底状態はスピン回転で不変だが、UHF はスピンの向きを 1 つ選んでいる。そこで、全スピンを一様に回して平均した混合状態
+\begin{equation}
+  \bar\sigma=\int d\Omega\,R(\Omega)\,\sigma\,R(\Omega)^\dagger
+\end{equation}
+を近似参照状態にする($R(\Omega)$ は全スピンの回転、$d\Omega$ は回転についての一様な平均)。CRM 法に必要なのは期待値だけなので、混合状態でも構わない。観測量の側を回して平均すればよく、スピン $\Sv_i$ はベクトルとして回るので
+\begin{equation}
+  \overline{\ev{S^z_i}}=0,\qquad\overline{\ev{S^z_iS^z_j}}=\tfrac13\ev{\Sv_i\cdot\Sv_j}
+\end{equation}
+となり、$n_i$、$n_in_j$、$n_{i\up}n_{i\dn}$、$\Sv_i\cdot\Sv_j$ は変わらない。$Z_{i\up}=1-n_i-2S^z_i$ を使うと
+\begin{equation}
+  \ev{Z_{i\up}}_{\bar\sigma}=1-\ev{n_i},\qquad
+  \ev{Z_{i\up}Z_{j\up}}_{\bar\sigma}=\bigl\langle(1-n_i)(1-n_j)\bigr\rangle+\tfrac43\ev{\Sv_i\cdot\Sv_j}
+  \label{eq:rotavg}
+\end{equation}
+で、オンサイトの $Z_{i\up}Z_{i\dn}$ は回転で変わらない。UHF に当てはめたものを UHF-sym と呼ぶ。
+
+\subsection{切断 MPS と変分 MPS}
+行列積状態(MPS)は、量子ビットを一列に並べ、隣どうしの間のエンタングルメントを大きさ $\chi$(結合次元)の行列で表す状態である。$\chi$ を大きくすれば任意の状態を表せ、$\chi$ を小さく制限すると近似になる。
+\begin{itemize}
+  \item \textbf{切断 MPS}:厳密な(または十分大きな結合次元の)基底状態を、正準形で結合次元 $\chi$ に切り詰めて規格化したもの。$\chi$ が近似参照状態の質を連続的に変えるつまみになる。厳密な状態が要るので、実用の近似参照状態というより「結合次元 $\chi$ で表せるほぼ最良の近似」の目安である。元論文の数値例もこの作り方である。
+  \item \textbf{変分 MPS}:結合次元の上限を $\chi$ にした DMRG\cite{white1992,schollwock2011}の基底状態。厳密な状態は要らない。低い $\chi$ の DMRG は局所解に落ちやすいので、Néel の積状態と乱数の MPS の複数の出発点から始め、エネルギーの最も低いものを採った。
+\end{itemize}
+
+\section{計算条件と評価指標}
+\label{sec:conditions}
+
+\subsection{目標状態}
+\label{sec:reference}
+量子計算機で用意する状態 $\rho$ の代わりに、ハバード模型の基底状態を古典計算で作り、それを「擬似実験」の状態とした。本論文ではこれを\emph{目標状態}と呼ぶ。
+\begin{itemize}
+  \item \textbf{厳密な目標状態(80 系)}:1 次元の鎖(開放端 $L=8,10,12,14,16,24,32,48,64$、周期境界 $L=8,\dots,16$)、2 次元の小さな系($2\times4$、$2\times6$ のシリンダーとトーラス、$4\times3$ のシリンダーとトーラス)の 20 通りの格子に、$U=2,4,8,12$ を掛けた 80 系。小さな系は厳密対角化、大きな系は DMRG で作り、エネルギーの分散 $\ev{H^2}-\ev{H}^2$ がすべての系で $10^{-8}$ 以下であることを確かめた。$4\times3$ のトーラスだけは二部格子でない。
+  \item \textbf{大きな系}:1 次元 $L=128$(256 量子ビット)は、結合次元 $256$ の DMRG の基底状態を使う。これは収束していないが、本研究が比べるのは固定した状態 $\rho$ に対する分散の比なので、その状態を「実験で用意された状態」とみなせば議論は閉じる。
+\end{itemize}
+DMRG は ITensorMPS\cite{itensor}で行い、大きな計算は研究室の計算機クラスターで実行した。
+
+\subsection{観測量}
+主に次の局所観測量を、系の中央のサイトとその隣で評価した。
+\begin{itemize}
+  \item オンサイト $Z_{i\up}Z_{i\dn}$(台 2、電荷の量)
+  \item 隣接 $Z_{i\up}Z_{j\up}$(台 2、スピンの量)と隣接 $S^z_iS^z_j$(4 項の和)
+  \item 単一サイト $Z_{i\up}$(台 1)
+  \item 二重占有 $n_{i\up}n_{i\dn}$(式\eqref{eq:docc-pauli}の 4 項の和)
+\end{itemize}
+
+\subsection{分散低減率の評価}
+\label{sec:simulation}
+分散低減率は 2 通りで評価した。
+\begin{enumerate}
+  \item \textbf{厳密な式}:単一パウリ文字列は式\eqref{eq:gain}、和の観測量は命題\ref{prop:sumvar}。統計誤差がないので、本論文の数値は特に断らない限りこちらである。1 設定あたりのショット数は特に断らない限り $n_m=100$ とした。
+  \item \textbf{モンテカルロの模擬}:目標状態の MPS からランダムな基底での測定を実際に標本として引き、標準の推定量と CRM 法の推定量を同じデータで計算する。$n_u$ 設定・$n_m$ ショットの実験を $n_{\rm rep}$ 回繰り返し、推定値の分散の比を取る。近似参照状態の側は標本にせず、各設定での条件付き期待値を厳密に計算する。
+\end{enumerate}
+命題\ref{prop:sumvar}は Python(\texttt{crm\_pauli\_sum\_variance.py})と Julia(\texttt{crm\_exact\_gain.jl})で実装した。単一パウリ文字列では式\eqref{eq:gain}と機械精度で一致する。和の観測量では、1 次元の $n_m$ 掃引と相図の全 223 点でモンテカルロの模擬と比べ、差が分散の比の標本誤差の範囲に収まることを確かめた(差を標本誤差で割った値の平均 $0.02$〜$0.09$、標準偏差 $0.88$〜$0.99$。一致していれば平均 0、標準偏差 1 になる)。
+
+\paragraph{窓サンプリング.}観測量の台が連続した量子ビットの窓 $[q_1,q_2]$ に収まるとき、窓の外の量子ビットの測定結果は推定値に現れない。MPS の直交中心を $q_1$ に置くと、窓の左端の Schmidt 指標を基底によらない確率で先に引き、窓の中だけを逐次サンプリングすればよい。これにより、モンテカルロの計算量は窓の幅だけで決まり、系の大きさによらない。
+
+\paragraph{モンテカルロの精度についての注意.}分散の比の推定値は、対数で約 $\sqrt{4/(n_{\rm rep}-1)}$ の標準偏差を持つ。$n_{\rm rep}=30$〜$50$ ではこれが $0.28$〜$0.37$ になり、分散低減率が 1.5 倍以上外れることも珍しくない。さらに、同じ測定データで複数の近似参照状態を比べると、標準の推定量の分散が全員に共通の分子になるので、その標本の偶然で全員の値が一緒に膨らむ(または縮む)。このため本論文では、モンテカルロは厳密な式の検証にだけ使った。
+
+\subsection{近似参照状態の良さの指標}
+\label{sec:metrics}
+分散低減率 $G$ と比べる近似参照状態の良さの指標として、次の 4 つを使う。$\rho_A=\Tr_{\bar A}\rho$、$\sigma_A=\Tr_{\bar A}\sigma$ は、観測量の台 $A$ の外を部分トレースで消した縮約密度行列である。
+\begin{itemize}
+  \item \textbf{大域的な忠実度} $F=\bigl(\Tr\sqrt{\sqrt\rho\,\sigma\sqrt\rho}\bigr)^2$。純粋状態どうしでは $F=\lvert\langle\psi\vert\phi\rangle\rvert^2$(重なりの 2 乗)である。
+  \item \textbf{局所的な忠実度} $F_A=F(\rho_A,\sigma_A)$。台に縮約した状態どうしの忠実度。
+  \item \textbf{局所的なトレース距離} $D_A=\tfrac12\lVert\rho_A-\sigma_A\rVert_1$。$\lVert X\rVert_1$ は $X$ の特異値の和(トレースノルム)である。1 回の測定で 2 つの状態のどちらかを当てる最大の成功確率が $(1+D_A)/2$ になるので、$D_A$ は「台の上で 2 つの状態がどれだけ見分けられるか」を表す。$0\le D_A\le1$。
+  \item \textbf{外れ} $\Delta=\Tr[P(\rho-\sigma)]$ と、その相対値 $\varepsilon=\Delta/x$。
+\end{itemize}
