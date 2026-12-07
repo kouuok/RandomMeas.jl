@@ -1,0 +1,27 @@
+% =====================================================================
+% 表紙(main.tex の \begin{document} の直後で \input{titlepage} する)
+% 提出日・題名などはこのファイル冒頭の 4 行だけを直せばよい。
+% =====================================================================
+\newcommand{\ThesisTitle}{近似的な参照状態を用いたランダム測定による\\ハバード模型の局所物理量の効率的な推定}
+\newcommand{\SubmitDate}{2027年1月}% 具体的な日付が決まったら、例えば 2027年1月29日 に直す
+\newcommand{\Major}{物理学専攻}
+\newcommand{\AuthorName}{龍山 昊平}
+
+\begin{titlepage}% titlepage 環境ではページ番号は表示されない
+  \centering
+  \vspace*{25mm}
+  {\Huge\bfseries 修士論文\par}
+  \vspace{30mm}
+  {\LARGE\bfseries \ThesisTitle\par}
+  \vfill
+  {\Large
+    \renewcommand{\arraystretch}{1.6}%
+    \begin{tabular}{@{}l@{\hspace{2em}}l@{}}
+      提出日 & \SubmitDate \\
+      専攻   & \Major      \\
+      氏名   & \AuthorName \\
+    \end{tabular}\par}
+  \vspace{40mm}
+  {\LARGE 大阪大学大学院理学研究科\par}
+  \vspace*{10mm}
+\end{titlepage}
