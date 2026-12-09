@@ -1,0 +1,333 @@
+% 修士論文 第2章 2.3.1〜2.4.3(classical shadow 法と CRM 法)の詳しい解説
+% ビルド: lualatex shadow_crm_detailed.tex を 2 回(または latexmk -lualatex)
+\documentclass[11pt,a4paper]{ltjsarticle}
+\usepackage[haranoaji]{luatexja-preset}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{booktabs}
+\usepackage[margin=25mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\ev}[1]{\langle #1\rangle}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\up}{\uparrow}
+\newcommand{\dn}{\downarrow}
+\newcommand{\one}{\mathbf 1}
+
+\title{Classical shadow 法と CRM 法の詳しい解説\\[2pt]
+\large 修士論文 第2章 2.3.1 節〜2.4.3 節の補足}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{この文書について}
+
+本文書は、修士論文の第2章のうち、2.3.1 節(classical shadow 法のプロトコル)から 2.4.3 節(元論文における忠実度の役割)までを、式の導出を省かずに説明し直したものである。論文本文の主張と記号はそのまま使い、新しい主張は加えていない。数値例には、論文の第3章で用いた計算結果(\texttt{crm\_sweep\_nm.tsv})の値だけを用いる。量子ビットやパウリ行列に不慣れな読者は、リポジトリの \texttt{examples/tatsuyama/README\_basics.md} を先に読むとよい。
+
+第1節で測定に関する準備をしたあと、第2節と第3節で classical shadow 法を、第4節から第6節で CRM 法を説明する。各節の見出しの括弧内に、対応する論文の節番号を示す。
+
+% =====================================================================
+\section{準備:パウリ文字列とその測り方}
+% =====================================================================
+
+\subsection{パウリ行列と、ある基底で測ること}
+
+1 つの量子ビットに作用するパウリ行列は
+\begin{equation}
+  X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+  Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\qquad
+  Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+\end{equation}
+の 3 つである。どれも固有値は $+1$ と $-1$ である。量子ビットを「$Z$ 基底で測る」とは、$Z$ の 2 つの固有状態 $\ket0,\ket1$ のどちらにあるかを測り、対応する固有値 $s=+1$ または $s=-1$ を記録することをいう。「$X$ 基底で測る」「$Y$ 基底で測る」も同様で、実験では測定の直前に量子ビットを回転させて、$Z$ 基底の測定に帰着させる。状態 $\rho$ を $Z$ 基底で測ったとき、結果 $s$ の平均は $\ev{Z}=\Tr[Z\rho]$ に等しい。$X$ や $Y$ についても同じである。
+
+\subsection{パウリ文字列と台}
+
+$N$ 個の量子ビットのうち、いくつかにパウリ行列を掛け、残りには恒等演算子 $I$ を掛けた積をパウリ文字列と呼ぶ。恒等演算子でない文字が載っている量子ビットの集合を、その文字列の\emph{台}と呼び $A$ と書く。台の上の量子ビット $q\in A$ に載っている文字を $\sigma_{a_q}$($a_q\in\{X,Y,Z\}$)と書けば、
+\begin{equation}
+  P=\bigotimes_{q\in A}\sigma_{a_q}\quad(\text{台の外は } I)
+\end{equation}
+である。例えば第2章の式 (2.5) のオンサイトの相関 $Z_{i\up}Z_{i\dn}$ は、量子ビット $i\up$ と $i\dn$ の上に $Z$ が載ったパウリ文字列で、台の大きさは $\lvert A\rvert=2$ である。
+
+パウリ文字列 $P$ の期待値 $x\equiv\Tr[P\rho]$ を直接測るには、台の上の各量子ビット $q$ を、そこに載っている文字 $\sigma_{a_q}$ の基底で測り、得られた $\pm1$ の結果の積 $\prod_{q\in A}s_q$ を記録すればよい。$P$ の固有状態は各量子ビットの固有状態の積で、その固有値は各量子ビットの固有値の積だからである。したがって、この積の平均は $x$ に等しい。積も $\pm1$ の値しかとらないので、その分散は $1-x^2$ である。これは、$\pm1$ をとる確率変数の 2 乗が常に 1 であることから、分散が $\mathbb E[(\prod s)^2]-x^2=1-x^2$ となるためである。
+
+この直接の測り方では、測りたいパウリ文字列ごとに、それに合わせて基底を選ぶ必要がある。測りたい観測量が多いと、基底の選び方(測定の設定)の数が増える。これが、次節の classical shadow 法を使う動機である。
+
+% =====================================================================
+\section{Classical shadow 法のプロトコル(論文 2.3.1 節)}
+% =====================================================================
+
+\subsection{手順}
+
+Classical shadow 法\cite{huang2020}では、測りたい観測量に合わせて基底を選ぶ代わりに、\emph{各量子ビットの基底を $X,Y,Z$ から独立に、等しい確率 $1/3$ でランダムに選ぶ}。$N$ 個の量子ビットの基底の組 $u=(b_1,\dots,b_N)$($b_q\in\{X,Y,Z\}$)を\emph{設定}と呼ぶ。実験では、設定を $n_u$ 通りランダムに選び、それぞれの設定で状態を $n_m$ 回用意して測る。総ショット数は $n_un_m$ である。
+
+設定を 1 つ変えるには、測定の直前に掛ける回転のゲートを組み替える必要があり、実験装置によっては時間がかかる。そこで、1 つの設定で複数回($n_m$ 回)測るのが普通である。$n_u$ と $n_m$ を区別するのはこのためで、後で見るように、CRM 法の効果は $n_m$ に強く依存する。
+
+\subsection{1 つのパウリ文字列の推定値}
+
+ある設定 $u$ で 1 回測り、各量子ビットの結果 $s_q\in\{\pm1\}$ が得られたとする。このデータから、台 $A$ のパウリ文字列 $P$ の推定値を
+\begin{equation}
+  X(P;u,s)=3^{\lvert A\rvert}\Bigl(\prod_{q\in A}s_q\Bigr)\,\one[\forall q\in A:\ b_q=a_q]
+  \label{eq:snapshot}
+\end{equation}
+で作る(論文の式 (2.6))。$\one[\cdots]$ は、括弧の中の条件が成り立てば 1、成り立たなければ 0 を返す関数である。条件「$\forall q\in A:\ b_q=a_q$」は、台の上のすべての量子ビットで、ランダムに選んだ基底 $b_q$ が $P$ の文字 $a_q$ と一致していることを表す。以下では、これを「設定が $P$ に\emph{当たる}」という。
+
+式\eqref{eq:snapshot}の意味は次のとおりである。設定が $P$ に当たったときは、第1節で見たとおり、結果の積 $\prod_{q\in A}s_q$ が $P$ を直接測った値になっている。そこで、その値を $3^{\lvert A\rvert}$ 倍して返す。当たらなかったときは、その設定のデータは $P$ について何も教えないので、0 を返す。台の外の量子ビットの基底と結果は使わない。
+
+\paragraph{例($\lvert A\rvert=2$)}
+$P=Z_1Z_2$ とする。量子ビット 1 と 2 の基底の組み合わせは $3\times3=9$ 通りで、そのうち当たりは $(b_1,b_2)=(Z,Z)$ の 1 通りだけである。したがって当たる確率は $1/9$ で、当たったときには推定値として $9s_1s_2$ を、残りの 8 通りでは 0 を返す。
+
+\subsection{推定値が偏らないこと}
+
+基底は量子ビットごとに独立に、確率 $1/3$ で選ばれる。台の上の $\lvert A\rvert$ 個の量子ビットがすべて当たる確率は
+\begin{equation}
+  \Pr[\text{当たり}]=\Bigl(\frac13\Bigr)^{\lvert A\rvert}=3^{-\lvert A\rvert}
+\end{equation}
+である。当たったときの $\prod_qs_q$ の平均は $x=\Tr[P\rho]$ だから、設定と測定結果の両方について平均をとると
+\begin{equation}
+  \mathbb E[X(P;u,s)]=3^{-\lvert A\rvert}\times3^{\lvert A\rvert}x+(1-3^{-\lvert A\rvert})\times0=x
+\end{equation}
+となる。つまり、当たりの確率 $3^{-\lvert A\rvert}$ をちょうど打ち消すために $3^{\lvert A\rvert}$ 倍しているのであり、その結果、推定値の平均は真の値 $x$ に一致する(\emph{不偏}である)。$n_u$ 個の設定と各 $n_m$ 回の結果を平均したものも、もちろん不偏である。
+
+この手順の利点は、測定の前に観測量を決めておく必要がないことである。同じデータに式\eqref{eq:snapshot}を当てはめれば、どのパウリ文字列の推定値でも作れる。特に台の小さい観測量は当たる確率が高いので、1 組のデータから多数の局所的な物理量を同時に推定できる。
+
+\subsection{密度行列による書き方(影)}
+
+式\eqref{eq:snapshot}は、次の行列(古典的な\emph{影})から $P$ の期待値をとったものと同じである。量子ビット $q$ を基底 $b_q$ で測って結果 $s_q$ を得たとき、その基底の固有状態を $\ket{s_q}_{b_q}$ として
+\begin{equation}
+  \hat\rho(u,s)=\bigotimes_{q=1}^N\Bigl(3\ket{s_q}_{b_q}\!\bra{s_q}-I\Bigr)
+  \label{eq:shadow}
+\end{equation}
+と定義する。各量子ビットについて、$\ket{s}_b$ は $\sigma_b$ の固有値 $s$ の固有状態なので、$\Tr[\sigma_a\ket{s}_b\!\bra{s}]=\bra{s}\sigma_a\ket{s}_b$ は、$a=b$ なら $s$、$a\ne b$ なら 0 である。$a\neq b$ のときに 0 になるのは、例えば $Z$ の固有状態での $X$ の期待値が 0 だからである。また $\Tr[\sigma_a]=0$ である。したがって
+\begin{equation}
+  \Tr\bigl[\sigma_a(3\ket{s}_b\!\bra{s}-I)\bigr]=3s\,\one[a=b],\qquad
+  \Tr\bigl[I(3\ket{s}_b\!\bra{s}-I)\bigr]=3-2=1
+\end{equation}
+となる。台の上の量子ビットからは 1 つずつ $3s_q\one[b_q=a_q]$ が、台の外の量子ビットからは 1 が出るので、積をとると $\Tr[P\hat\rho(u,s)]=X(P;u,s)$ となり、式\eqref{eq:snapshot}に戻る。論文の 2.4 節の CRM 法は、この行列の形で書かれている。
+
+% =====================================================================
+\section{Classical shadow 法の分散(論文 2.3.2 節)}
+% =====================================================================
+
+\subsection{1 つの設定と $n_m$ ショットの推定量}
+
+1 つの設定 $u$ で $n_m$ 回測り、各回の推定値\eqref{eq:snapshot}を平均したものを $\bar X(u)$ と書く。設定が当たったときの結果の積を $n_m$ 回平均したものを $\bar m$ と書けば
+\begin{equation}
+  \bar X(u)=3^{\lvert A\rvert}\,\one[\text{当たり}]\,\bar m
+\end{equation}
+である。当たったときの $\bar m$ は、平均 $x$、分散 $1-x^2$ の独立な $\pm1$ の確率変数を $n_m$ 個平均したものなので、
+\begin{equation}
+  \mathbb E[\bar m\mid\text{当たり}]=x,\qquad\Var[\bar m\mid\text{当たり}]=\frac{1-x^2}{n_m}
+\end{equation}
+である。
+
+\subsection{全分散の公式による分解}
+
+$\bar X(u)$ には、どの設定を引くかによる揺らぎと、設定を固定したあとのショットの揺らぎの 2 つが含まれる。これを分けるのに、確率論の\emph{全分散の公式}
+\begin{equation}
+  \Var[\bar X]=\underbrace{\mathbb E\bigl[\Var[\bar X\mid u]\bigr]}_{\text{設定を固定したときの分散の平均}}+\underbrace{\Var\bigl[\mathbb E[\bar X\mid u]\bigr]}_{\text{設定ごとの平均値の分散}}
+\end{equation}
+を使う。
+
+第 1 項は、設定を固定したときのショットの揺らぎである。当たった設定(確率 $3^{-\lvert A\rvert}$)では $\Var[\bar X\mid u]=3^{2\lvert A\rvert}(1-x^2)/n_m$ で、外れた設定では $\bar X=0$ なので分散は 0 である。したがって
+\begin{equation}
+  \mathbb E\bigl[\Var[\bar X\mid u]\bigr]=3^{-\lvert A\rvert}\cdot3^{2\lvert A\rvert}\frac{1-x^2}{n_m}=\frac{3^{\lvert A\rvert}(1-x^2)}{n_m}\equiv v_s .
+\end{equation}
+これを\emph{ショット雑音}と呼び、$v_s$ と書く。
+
+第 2 項は、設定の引き方そのものの揺らぎである。設定を固定したときの平均は、当たりなら $3^{\lvert A\rvert}x$、外れなら 0 である。値 $c$ を確率 $p$ でとり、0 を確率 $1-p$ でとる確率変数の分散は $c^2p(1-p)$ なので、$c=3^{\lvert A\rvert}x$、$p=3^{-\lvert A\rvert}$ を代入すると
+\begin{equation}
+  \Var\bigl[\mathbb E[\bar X\mid u]\bigr]=3^{2\lvert A\rvert}x^2\cdot3^{-\lvert A\rvert}\bigl(1-3^{-\lvert A\rvert}\bigr)=(3^{\lvert A\rvert}-1)x^2 .
+\end{equation}
+論文では、当たりか外れかで値が決まることから、これを\emph{基底のくじ}の項と呼んでいる。
+
+$n_u$ 個の独立な設定で平均すると分散は $1/n_u$ 倍になるので、2 つの項を足して
+\begin{equation}
+  n_u\Var[\text{標準}]=(3^{\lvert A\rvert}-1)x^2+\frac{3^{\lvert A\rvert}(1-x^2)}{n_m}
+  \label{eq:var-std}
+\end{equation}
+を得る。これが論文の式 (2.7) である。
+
+\subsection{どちらの項が大きいか}
+
+基底のくじの項は $n_m$ によらない。どれだけ 1 つの設定で多く測っても、当たりか外れかの揺らぎは設定を増やさなければ減らないからである。一方、ショット雑音は $n_m$ に反比例して小さくなる。したがって $n_m$ が大きい実験では、分散のほとんどを基底のくじの項が占める。この項の係数 $3^{\lvert A\rvert}-1$ は、$\lvert A\rvert=1,2,3,4$ に対して $2,8,26,80$ と、台の大きさについて指数的に増える。
+
+\paragraph{数値例}
+論文の第 3.1 節で扱った、長さ $L=8$、$U=4$ の 1 次元鎖のオンサイト相関 $Z_\up Z_\dn$($\lvert A\rvert=2$)では、$x=-0.600$ である。$n_m=100$ のとき、基底のくじの項は $8\times0.360=2.88$、ショット雑音は $9\times0.640/100=0.058$ で、分散の約 98\% を基底のくじの項が占める。分散の合計は約 $2.94$ なので、例えば標準誤差を $0.01$ にするには、$n_u=2.94/0.01^2\approx2.9\times10^4$ 個の設定が必要になる。CRM 法は、この基底のくじの項を小さくする方法である。
+
+% =====================================================================
+\section{CRM 法の定義と不偏性(論文 2.4.1 節)}
+% =====================================================================
+
+\subsection{考え方:平均がわかっている量を引く}
+
+基底のくじの揺らぎは、どの設定を引いたかだけで決まる。そこで、\emph{同じ設定を古典計算機の上の近似状態に当てはめたときの揺らぎ}を計算し、それを実験の推定値から引けば、2 つの揺らぎが打ち消し合うことが期待できる。引いた量の平均は古典計算で正確にわかるので、それを足し戻せば推定は偏らない。統計学で\emph{制御変量法}と呼ばれる手法と同じ考え方である。
+
+\subsection{定義}
+
+Common randomized measurements(CRM)法\cite{vermersch2024}では、古典計算で作った近似参照状態 $\sigma$ を用意する。$r$ 番目の設定 $u^{(r)}$ で得た実験の影を $\hat\rho^{(r)}$ とし、
+\begin{equation}
+  \hat\rho^{(r)}_\sigma=\hat\rho^{(r)}-\sigma^{(r)}+\sigma
+  \label{eq:crm}
+\end{equation}
+を新しい推定量とする(論文の式 (2.8))。ここで $\sigma^{(r)}$ は、「同じ設定 $u^{(r)}$ で $\sigma$ を測ったときの影」を、測定結果についての平均として古典計算で求めたもの
+\begin{equation}
+  \sigma^{(r)}=\sum_s\Pr_\sigma\bigl[s\mid u^{(r)}\bigr]\,\hat\rho\bigl(u^{(r)},s\bigr)
+\end{equation}
+である。$\Pr_\sigma[s\mid u]$ は、状態 $\sigma$ を設定 $u$ で測ったときに結果 $s$ が出る確率で、古典計算で厳密に求める。つまり $\sigma^{(r)}$ は、$\sigma$ から測定結果を乱数で\emph{標本にせず}に作る(元論文の式 (3))。
+
+\subsection{不偏性}
+
+式\eqref{eq:crm}の平均をとる。実験の影は classical shadow 法の性質から $\mathbb E[\hat\rho^{(r)}]=\rho$ を満たす。$\sigma^{(r)}$ は、$\sigma$ の影を測定結果について平均したものなので、さらに設定について平均すれば $\mathbb E[\sigma^{(r)}]=\sigma$ となる。したがって
+\begin{equation}
+  \mathbb E\bigl[\hat\rho^{(r)}_\sigma\bigr]=\rho-\sigma+\sigma=\rho
+\end{equation}
+である。この計算には $\sigma$ の性質を何も使っていないので、\emph{近似参照状態をどう選んでも推定は偏らない}。近似参照状態の良し悪しは、次節で見るように分散だけに効く。
+
+\subsection{パウリ文字列で書いた形}
+
+式\eqref{eq:crm}から $P$ の期待値をとる。第2節の最後(影による書き方)と同じ計算により、$\Tr[P\sigma^{(r)}]$ は、設定が $P$ に当たれば $3^{\lvert A\rvert}$ に「$\sigma$ を測ったときの結果の積の平均」を掛けたもの、外れれば 0 である。その平均は $y\equiv\Tr[P\sigma]$ なので、
+\begin{equation}
+  \Tr\bigl[P\sigma^{(r)}\bigr]=3^{\lvert A\rvert}\,\one[\text{当たり}]\,y
+\end{equation}
+となる。したがって、1 つの設定での CRM 法の推定値は
+\begin{equation}
+  \bar X_\sigma(u)=3^{\lvert A\rvert}\,\one[\text{当たり}]\,\bigl(\bar m-y\bigr)+y
+  \label{eq:crm-pauli}
+\end{equation}
+である(論文の式 (2.9))。
+
+標準の推定値 $3^{\lvert A\rvert}\one[\text{当たり}]\bar m$ と比べると、違いは 2 つある。当たったときは、測定値 $\bar m$ そのものではなく、近似参照状態の予想 $y$ からのずれ $\bar m-y$ を $3^{\lvert A\rvert}$ 倍する。外れたときは、0 ではなく近似参照状態の予想 $y$ を返す。近似参照状態が良ければ($y\approx x$)、当たっても外れても推定値が $x$ の近くに来るので、基底のくじの揺らぎが小さくなる。
+
+\paragraph{例}
+第3節の数値例($x=-0.600$、$\lvert A\rvert=2$)で、結合次元 $\chi_p=4$ の切断 MPS を近似参照状態に使うと $y=-0.634$ である。標準の方法では、設定が外れると推定値は 0、当たると $9\bar m\approx-5.4$ であり、真の値 $-0.600$ から大きく離れた 2 つの値の間を行き来する。CRM 法では、外れたときの推定値は $-0.634$、当たったときは $9(\bar m+0.634)-0.634\approx-0.33$ であり、どちらも真の値に近い。
+
+式\eqref{eq:crm-pauli}を使うのに必要なのは近似参照状態の期待値 $y$ だけである。$\sigma$ の行列全体を持つ必要はなく、$\sigma$ が混合状態でも構わない。古典計算で $y$ を求められれば、どのような近似でも近似参照状態として使える。
+
+% =====================================================================
+\section{CRM 法の分散と分散低減率(論文 2.4.2 節)}
+% =====================================================================
+
+\subsection{分散の導出}
+
+式\eqref{eq:crm-pauli}に、第3節と同じ全分散の公式を使う。設定を固定すると $y$ は確率的でない定数なので、ショットの揺らぎは $\bar m$ からしか来ない。したがってショット雑音の項は標準の場合と同じ $v_s$ である。設定を固定したときの平均は、当たりなら $3^{\lvert A\rvert}(x-y)+y$、外れなら $y$ で、2 つの値の差は $3^{\lvert A\rvert}(x-y)$ である。定数 $y$ をずらしても分散は変わらないので、第3節の計算で $x$ を $x-y$ に置き換えればよい。外れ
+\begin{equation}
+  \Delta\equiv x-y=\Tr[P\rho]-\Tr[P\sigma]
+\end{equation}
+を使って書くと
+\begin{equation}
+  n_u\Var[\text{CRM}]=(3^{\lvert A\rvert}-1)\Delta^2+\frac{3^{\lvert A\rvert}(1-x^2)}{n_m}
+  \label{eq:var-crm}
+\end{equation}
+となる(論文の式 (2.10))。これは元論文の単一パウリ文字列の厳密な分散である\cite{vermersch2024}。式\eqref{eq:var-std}と比べると、基底のくじの項の $x^2$ が $\Delta^2$ に置き換わり、ショット雑音はそのまま残る。
+
+\subsection{分散低減率}
+
+標準の classical shadow 法との分散の比を\emph{分散低減率}と呼ぶ:
+\begin{equation}
+  G\equiv\frac{\Var[\text{標準}]}{\Var[\text{CRM}]}=\frac{(3^{\lvert A\rvert}-1)x^2+v_s}{(3^{\lvert A\rvert}-1)\Delta^2+v_s},\qquad v_s=\frac{3^{\lvert A\rvert}(1-x^2)}{n_m}
+  \label{eq:gain}
+\end{equation}
+(論文の式 (2.11))。式\eqref{eq:var-std}と\eqref{eq:var-crm}の比をとっただけであり、新しい法則ではない。以下、この式から読み取れる 4 つの性質を順に確かめる。
+
+\paragraph{(1) 大域的な忠実度は現れない}
+式\eqref{eq:gain}に入っているのは、台の大きさ $\lvert A\rvert$、真の期待値 $x$、外れ $\Delta$、ショット数 $n_m$ だけである。近似参照状態の質は $\Delta$ を通してしか効かず、近似参照状態と真の状態の大域的な忠実度は式に現れない。
+
+\paragraph{(2) 損得の境目は $\lvert\Delta\rvert=\lvert x\rvert$}
+式\eqref{eq:gain}の分子と分母はショット雑音 $v_s$ を共通に含むので、$G>1$ となるのは $\Delta^2<x^2$、すなわち $\lvert\Delta\rvert<\lvert x\rvert$ のときである(元論文 II.C 節)。$\Delta=x-y$ なので、これを $y$ と $x$ の比で書くと $\lvert1-y/x\rvert<1$、すなわち
+\begin{equation}
+  0<\frac yx<2
+\end{equation}
+となる。近似参照状態の値が真の値と同じ符号で、真の値の 2 倍を超えなければ得をする。符号が逆か、真の値の 2 倍を超えると損をする($G<1$)。
+
+この境目は、近似参照状態として何も知らない状態($y=0$)を使うと標準の方法に戻る($\Delta=x$ なので $G=1$)ことと対応している。$y=0$ は、外れた設定で 0 を返す標準の方法そのものである。
+
+\paragraph{数値例}
+論文の第 3.1 節と同じ系で、距離 2 の $Z_\up Z_\up$ の相関は $x=0.129$ である。$\chi_p=4$ の近似参照状態はこの値を $y=-0.037$ と符号を逆に予想し、外れは $\Delta=0.167>\lvert x\rvert$ となる。実際、$n_m=100$ での分散低減率は $G=0.71$ で、CRM 法を使うと分散が増える(\texttt{crm\_sweep\_nm.tsv})。
+
+\paragraph{(3) 天井 $G_{\max}$}
+近似参照状態が完全($\Delta=0$)でも、分母にはショット雑音 $v_s$ が残る。したがって分散低減率には上限
+\begin{equation}
+  G_{\max}=\frac{(3^{\lvert A\rvert}-1)x^2+v_s}{v_s}
+  =1+n_m\frac{(3^{\lvert A\rvert}-1)x^2}{3^{\lvert A\rvert}(1-x^2)}
+  \label{eq:gmax}
+\end{equation}
+がある(論文の式 (2.12))。論文ではこれを\emph{天井}と呼ぶ。天井は $n_m$ にほぼ比例して伸びる。また $\lvert x\rvert\to1$ では、ショット雑音の因子 $1-x^2$ が 0 に近づくので発散する。
+
+1 設定 1 ショット($n_m=1$)では、式\eqref{eq:gmax}の分子と分母をまとめて
+\begin{equation}
+  G_{\max}=\frac{3^{\lvert A\rvert}(1-x^2)+(3^{\lvert A\rvert}-1)x^2}{3^{\lvert A\rvert}(1-x^2)}=\frac{1-x^2/3^{\lvert A\rvert}}{1-x^2}\approx\frac1{1-x^2}
+\end{equation}
+となり、$\lvert x\rvert$ が 1 に近くない限り 1 に近い値にとどまる。1 ショットの結果は $\pm1$ しかとらず、その揺らぎ $1-x^2$ は近似参照状態では消せないからである。したがって CRM 法の利点は、1 つの設定で多くのショットを取る実験で大きい。
+
+\paragraph{(4) $G$ は必要な設定の数の比}
+式\eqref{eq:var-std}と\eqref{eq:var-crm}はどちらも分散に $n_u$ を掛けた形をしているので、比をとると $n_u$ は約分される。ある目標の分散 $\delta^2$ を得るのに必要な設定の数は、標準の方法で $n_u\Var[\text{標準}]/\delta^2$、CRM 法で $n_u\Var[\text{CRM}]/\delta^2$ である。その比が $G$ なので、\emph{$G$ は同じ精度を得るのに必要な設定の数を何分の 1 にできるか}を表す。$n_m$ を固定していれば、総ショット数 $n_un_m$ も同じ比で減る。
+
+\subsection{相対誤差と天井による書き換え}
+
+相対誤差 $\varepsilon\equiv\Delta/x$ と、基底のくじとショット雑音の比 $g\equiv(3^{\lvert A\rvert}-1)x^2/v_s$ を導入する。式\eqref{eq:gain}の分子と分母を $v_s$ で割ると
+\begin{equation}
+  G=\frac{g+1}{\varepsilon^2g+1}
+  \label{eq:two-regime}
+\end{equation}
+を得る(論文の式 (2.13))。式\eqref{eq:gmax}から $G_{\max}=g+1$ なので、逆数をとって整理すると
+\begin{equation}
+  \frac1G=\frac{\varepsilon^2g+1}{g+1}=\varepsilon^2\Bigl(1-\frac1{G_{\max}}\Bigr)+\frac1{G_{\max}}
+\end{equation}
+が厳密に成り立つ。天井が大きい($G_{\max}\gg1$)ときは括弧の中が 1 に近いので
+\begin{equation}
+  \frac1G\simeq\varepsilon^2+\frac1{G_{\max}}
+\end{equation}
+となる。分散低減率の逆数は、近似参照状態の相対誤差による部分 $\varepsilon^2$ と、ショット雑音による部分 $1/G_{\max}$ の和である。したがって $G$ は、$1/\varepsilon^2$ と $G_{\max}$ のうち小さい方でおおよそ決まる。近似参照状態の誤差が十分小さければ天井に達し、そうでなければ $1/\varepsilon^2$ で頭打ちになる。
+
+\paragraph{数値例}
+第3節と同じオンサイト相関($x=-0.600$、$\lvert A\rvert=2$)で、近似参照状態の質と $n_m$ を変えたときの値を表 1 に示す。$G_{\max}$ と $G$ は式\eqref{eq:gmax}と\eqref{eq:gain}から計算した値で、論文の第 3.1 節の値と一致する。$\chi_p=4$ の近似参照状態は相対誤差が $\varepsilon=0.057$ なので $1/\varepsilon^2=311$ である。$n_m=100$ では天井 $50.9$ の方が小さいので $G=43.9$ は天井に近いが、$n_m=1000$ では天井 $500$ が $1/\varepsilon^2$ を上回るので、$G=192$ にとどまる。
+
+\begin{table}[h]
+  \centering
+  \caption{オンサイト $Z_\up Z_\dn$($L=8$、$U=4$ の 1 次元鎖、$x=-0.600$)の分散低減率。$\chi_p$ は近似参照状態に使った切断 MPS の結合次元。データ:\texttt{crm\_sweep\_nm.tsv}。}
+  \begin{tabular}{lccc}
+    \toprule
+    & $n_m=1$ & $n_m=100$ & $n_m=1000$\\
+    \midrule
+    天井 $G_{\max}$ & $1.50$ & $50.9$ & $500$\\
+    $\chi_p=4$($\Delta=0.034$、$\varepsilon=0.057$) & $1.50$ & $43.9$ & $192$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{元論文における忠実度の役割(論文 2.4.3 節)}
+% =====================================================================
+
+\subsection{大域的な忠実度}
+
+純粋状態 $\ket\phi$ と状態 $\rho$ の忠実度 $F=\bra\phi\rho\ket\phi$ は、2 つの状態がどれだけ重なっているかを表す 0 から 1 の数である。$\rho$ も純粋状態 $\ket\psi$ なら $F=\lvert\langle\phi|\psi\rangle\rvert^2$ である。系全体の状態について定義するので、本論文ではこれを\emph{大域的な忠実度}と呼ぶ。
+
+大域的な忠実度は系が大きくなると急速に小さくなる。例えば、各サイトがそれぞれ独立に 1 未満の重なり $f$ を持つような 2 つの積状態を考えると、$N$ サイトの全体の忠実度は $f^N$ となり、$N$ について指数的に小さくなる。一般の多体状態でも同様の振る舞いが論文の第 3.2 節で観測されている。
+
+\subsection{元論文での使い方}
+
+元論文は、純度やエントロピーのように状態の複数のコピーを使って定義される量(多コピー観測量)について、近似参照状態と真の状態の Hilbert--Schmidt 距離で分散の上界を与えている。Hilbert--Schmidt 距離は、2 つの密度行列の差の行列としての大きさ $\sqrt{\Tr[(\rho-\sigma)^2]}$ に関係した量である。そして、純粋な近似参照状態 $\ket\phi$ を使う場合には、忠実度 $F\ge1/2$ を近似参照状態の良し悪しの目安としている。
+
+\subsection{本研究の場合}
+
+本研究が扱うのは、1 つのコピーの局所的なパウリ文字列である。第5節の式\eqref{eq:gain}が示すとおり、この場合に分散低減率を決めるのは外れ $\Delta$ であり、忠実度ではない。
+
+さらに、$\Delta$ は観測量の台 $A$ の上だけで決まる。台の外の量子ビットについて部分トレースをとった密度行列($\rho$ の台への\emph{縮約})を $\rho_A=\Tr_{\bar A}\rho$、$\sigma_A=\Tr_{\bar A}\sigma$ と書く。$P$ は台の外で恒等演算子なので
+\begin{equation}
+  \Delta=\Tr[P(\rho-\sigma)]=\Tr[P(\rho_A-\sigma_A)]
+\end{equation}
+である(論文の第 3.2 節の式 (3.1))。$\ket\phi$ が系全体として純粋状態でも、その縮約 $\sigma_A$ は一般に混合状態になる。台の外にある誤差は、大域的な忠実度を下げるが、$\Delta$ には現れない。そのため本研究の設定では、大域的な忠実度は分散低減率を決めない(論文の第3章)。
+
+元論文の目安と本研究の結論は、扱う観測量が違うだけで、矛盾するものではない。多コピー観測量には状態全体の情報が入るので、状態全体の近さの目安が意味を持つ。単一コピーの局所観測量では、観測量の台の上の近さだけが分散に効く。
+
+\begin{thebibliography}{9}
+\bibitem{huang2020} H.-Y. Huang, R. Kueng, and J. Preskill, ``Predicting many properties of a quantum system from very few measurements,'' Nat.\ Phys.\ \textbf{16}, 1050--1057 (2020).
+\bibitem{vermersch2024} B. Vermersch, A. Rath, B. Sundar, C. Branciard, J. Preskill, and A. Elben, ``Enhanced estimation of quantum properties with common randomized measurements,'' PRX Quantum \textbf{5}, 010352 (2024).
+\end{thebibliography}
+
+\end{document}
