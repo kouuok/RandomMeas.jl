@@ -96,15 +96,15 @@ $P=Z_1Z_2$ とする。量子ビット 1 と 2 の基底の組み合わせは $3
 
 \subsection{密度行列による書き方(影)}
 
-式\eqref{eq:snapshot}は、次の行列(古典的な\emph{影})から $P$ の期待値をとったものと同じである。量子ビット $q$ を基底 $b_q$ で測って結果 $s_q$ を得たとき、その基底の固有状態を $\ket{s_q}_{b_q}$ として
+式\eqref{eq:snapshot}は、次の行列(古典的な\emph{影})から $P$ の期待値をとったものと同じである。量子ビット $q$ を基底 $b_q$ で測って結果 $s_q$ を得たとき、その基底の固有状態を $\ket{s_q}_{b_q}$、そのブラを ${}_{b_q}\bra{s_q}$ として
 \begin{equation}
-  \hat\rho(u,s)=\bigotimes_{q=1}^N\Bigl(3\ket{s_q}_{b_q}\!\bra{s_q}-I\Bigr)
+  \hat\rho(u,s)=\bigotimes_{q=1}^N\Bigl(3\ket{s_q}_{b_q}\,{}_{b_q}\bra{s_q}-I\Bigr)
   \label{eq:shadow}
 \end{equation}
-と定義する。各量子ビットについて、$\ket{s}_b$ は $\sigma_b$ の固有値 $s$ の固有状態なので、$\Tr[\sigma_a\ket{s}_b\!\bra{s}]=\bra{s}\sigma_a\ket{s}_b$ は、$a=b$ なら $s$、$a\ne b$ なら 0 である。$a\neq b$ のときに 0 になるのは、例えば $Z$ の固有状態での $X$ の期待値が 0 だからである。また $\Tr[\sigma_a]=0$ である。したがって
+と定義する。各量子ビットについて、$\ket{s}_b$ は $\sigma_b$ の固有値 $s$ の固有状態なので、$\Tr[\sigma_a\ket{s}_b\,{}_b\bra{s}]={}_b\bra{s}\sigma_a\ket{s}_b$ は、$a=b$ なら $s$、$a\ne b$ なら 0 である。$a\neq b$ のときに 0 になるのは、例えば $Z$ の固有状態での $X$ の期待値が 0 だからである。また $\Tr[\sigma_a]=0$ である。したがって
 \begin{equation}
-  \Tr\bigl[\sigma_a(3\ket{s}_b\!\bra{s}-I)\bigr]=3s\,\one[a=b],\qquad
-  \Tr\bigl[I(3\ket{s}_b\!\bra{s}-I)\bigr]=3-2=1
+  \Tr\bigl[\sigma_a(3\ket{s}_b\,{}_b\bra{s}-I)\bigr]=3s\,\one[a=b],\qquad
+  \Tr\bigl[I(3\ket{s}_b\,{}_b\bra{s}-I)\bigr]=3-2=1
 \end{equation}
 となる。台の上の量子ビットからは 1 つずつ $3s_q\one[b_q=a_q]$ が、台の外の量子ビットからは 1 が出るので、積をとると $\Tr[P\hat\rho(u,s)]=X(P;u,s)$ となり、式\eqref{eq:snapshot}に戻る。論文の 2.4 節の CRM 法は、この行列の形で書かれている。
 
