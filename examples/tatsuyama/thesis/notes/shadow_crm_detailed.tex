@@ -126,30 +126,110 @@ $P=Z_1Z_2$ とする。量子ビット 1 と 2 の基底の組み合わせは $3
 
 \subsection{全分散の公式による分解}
 
-$\bar X(u)$ には、どの設定を引くかによる揺らぎと、設定を固定したあとのショットの揺らぎの 2 つが含まれる。これを分けるのに、確率論の\emph{全分散の公式}
+以下では、記号を簡単にするため $k\equiv\lvert A\rvert$(台の大きさ)、$p\equiv3^{-k}$(当たりの確率)と書く。
+
+\subsubsection*{2 段階のくじとしての見方}
+
+$\bar X(u)$ は、次の 2 段階のくじで決まる確率変数とみなせる。
+第 1 段では、設定 $u$ をランダムに選ぶ。$P$ の推定に効くのは、選んだ設定が $P$ に当たるかどうかだけである。当たる確率は $p$、外れる確率は $1-p$ である。
+第 2 段では、選んだ設定のもとで状態を $n_m$ 回用意して測る。外れた設定では $\bar X=0$ であり、第 2 段の結果によらない。当たった設定では $\bar X=3^k\bar m$ であり、$\bar m$ はショットごとに揺らぐ。
+
+したがって $\bar X$ の揺らぎには、第 1 段の「当たるか外れるか」による揺らぎと、第 2 段の「同じ設定でもショットごとに結果が違う」ことによる揺らぎの 2 種類が含まれる。この 2 つを分けて計算するのが、次の全分散の公式である。
+
+\subsubsection*{条件付き期待値と条件付き分散}
+
+設定 $u$ を固定したうえで、第 2 段のショットについてだけとった平均を\emph{条件付き期待値} $\mathbb E[\bar X\mid u]$ と呼ぶ。同様に、$u$ を固定したうえでのショットについての分散を\emph{条件付き分散} $\Var[\bar X\mid u]$ と呼ぶ。どちらも $u$ の関数であり、$u$ がランダムに選ばれるので、それ自体が確率変数である。本節の場合は、当たりか外れかの 2 通りの値しかとらない。
+\begin{equation}
+  \mathbb E[\bar X\mid u]=
+  \begin{cases}
+    3^kx & (\text{当たり})\\
+    0 & (\text{外れ})
+  \end{cases},
+  \qquad
+  \Var[\bar X\mid u]=
+  \begin{cases}
+    3^{2k}\,\dfrac{1-x^2}{n_m} & (\text{当たり})\\[6pt]
+    0 & (\text{外れ})
+  \end{cases}
+  \label{eq:cond}
+\end{equation}
+当たりの場合の値は、第 3.1 節の $\bar m$ の平均と分散から次のように求まる。$\bar X=3^k\bar m$ なので、平均は $3^k\,\mathbb E[\bar m\mid\text{当たり}]=3^kx$ である。分散は、確率変数を定数 $c$ 倍すると分散が $c^2$ 倍になることから、$3^{2k}\Var[\bar m\mid\text{当たり}]=3^{2k}(1-x^2)/n_m$ である。ここで $\Var[\bar m\mid\text{当たり}]=(1-x^2)/n_m$ となるのは、同じ設定で状態を用意し直して測る $n_m$ 回の結果が互いに独立で同じ分布に従い、独立な確率変数 $n_m$ 個の平均の分散は 1 個の分散の $1/n_m$ 倍になるからである。
+
+\subsubsection*{全分散の公式}
+
+全分散の公式は
 \begin{equation}
   \Var[\bar X]=\underbrace{\mathbb E\bigl[\Var[\bar X\mid u]\bigr]}_{\text{設定を固定したときの分散の平均}}+\underbrace{\Var\bigl[\mathbb E[\bar X\mid u]\bigr]}_{\text{設定ごとの平均値の分散}}
+  \label{eq:total-var}
 \end{equation}
-を使う。
+である。第 1 項は「設定を決めたあとに残る揺らぎ(第 2 段)を、設定について平均したもの」、第 2 項は「設定ごとの平均値が設定によってどれだけ違うか(第 1 段)」を表す。
 
-第 1 項は、設定を固定したときのショットの揺らぎである。当たった設定(確率 $3^{-\lvert A\rvert}$)では $\Var[\bar X\mid u]=3^{2\lvert A\rvert}(1-x^2)/n_m$ で、外れた設定では $\bar X=0$ なので分散は 0 である。したがって
+この公式は、分散の定義 $\Var[\bar X]=\mathbb E[\bar X^2]-(\mathbb E[\bar X])^2$ と、「まずショットについて平均し、次に設定について平均しても、全体の平均は変わらない」という性質 $\mathbb E[\,\cdot\,]=\mathbb E\bigl[\mathbb E[\,\cdot\mid u]\bigr]$ から導ける。条件付き分散の定義 $\Var[\bar X\mid u]=\mathbb E[\bar X^2\mid u]-(\mathbb E[\bar X\mid u])^2$ を $\mathbb E[\bar X^2\mid u]$ について解いて使うと
+\begin{align}
+  \Var[\bar X]
+  &=\mathbb E\bigl[\mathbb E[\bar X^2\mid u]\bigr]-\Bigl(\mathbb E\bigl[\mathbb E[\bar X\mid u]\bigr]\Bigr)^2\notag\\
+  &=\mathbb E\Bigl[\Var[\bar X\mid u]+\bigl(\mathbb E[\bar X\mid u]\bigr)^2\Bigr]-\Bigl(\mathbb E\bigl[\mathbb E[\bar X\mid u]\bigr]\Bigr)^2\notag\\
+  &=\mathbb E\bigl[\Var[\bar X\mid u]\bigr]+\Bigl\{\mathbb E\Bigl[\bigl(\mathbb E[\bar X\mid u]\bigr)^2\Bigr]-\Bigl(\mathbb E\bigl[\mathbb E[\bar X\mid u]\bigr]\Bigr)^2\Bigr\}
+\end{align}
+となる。最後の波括弧の中は、確率変数 $\mathbb E[\bar X\mid u]$ の「2 乗の平均 $-$ 平均の 2 乗」なので、その分散 $\Var\bigl[\mathbb E[\bar X\mid u]\bigr]$ に等しい。これで式\eqref{eq:total-var}が示された。
+
+\subsubsection*{第 1 項:ショット雑音}
+
+式\eqref{eq:cond}の条件付き分散は、確率 $p$ で $3^{2k}(1-x^2)/n_m$、確率 $1-p$ で 0 をとる。その平均は
 \begin{equation}
-  \mathbb E\bigl[\Var[\bar X\mid u]\bigr]=3^{-\lvert A\rvert}\cdot3^{2\lvert A\rvert}\frac{1-x^2}{n_m}=\frac{3^{\lvert A\rvert}(1-x^2)}{n_m}\equiv v_s .
+  \mathbb E\bigl[\Var[\bar X\mid u]\bigr]=p\cdot3^{2k}\frac{1-x^2}{n_m}+(1-p)\cdot0=3^{-k}\cdot3^{2k}\frac{1-x^2}{n_m}=\frac{3^{k}(1-x^2)}{n_m}\equiv v_s
 \end{equation}
-これを\emph{ショット雑音}と呼び、$v_s$ と書く。
+である。これを\emph{ショット雑音}と呼び、$v_s$ と書く。当たる設定は $3^k$ 回に 1 回しかないが、当たったときの値は $3^k$ 倍されていて、分散はその 2 乗の $3^{2k}$ 倍になる。差し引きで、ショット雑音は 1 つのパウリ文字列を直接測ったときの $(1-x^2)/n_m$ の $3^k$ 倍になる。$n_m$ を増やせば、この項はいくらでも小さくできる。
 
-第 2 項は、設定の引き方そのものの揺らぎである。設定を固定したときの平均は、当たりなら $3^{\lvert A\rvert}x$、外れなら 0 である。値 $c$ を確率 $p$ でとり、0 を確率 $1-p$ でとる確率変数の分散は $c^2p(1-p)$ なので、$c=3^{\lvert A\rvert}x$、$p=3^{-\lvert A\rvert}$ を代入すると
+\subsubsection*{第 2 項:基底のくじ}
+
+式\eqref{eq:cond}の条件付き期待値は、確率 $p$ で $c\equiv3^kx$、確率 $1-p$ で 0 をとる確率変数である。一般にこのような確率変数 $Y$ の分散は、$\mathbb E[Y]=cp$、$\mathbb E[Y^2]=c^2p$ から
 \begin{equation}
-  \Var\bigl[\mathbb E[\bar X\mid u]\bigr]=3^{2\lvert A\rvert}x^2\cdot3^{-\lvert A\rvert}\bigl(1-3^{-\lvert A\rvert}\bigr)=(3^{\lvert A\rvert}-1)x^2 .
+  \Var[Y]=c^2p-(cp)^2=c^2p(1-p)
 \end{equation}
-論文では、当たりか外れかで値が決まることから、これを\emph{基底のくじ}の項と呼んでいる。
-
-$n_u$ 個の独立な設定で平均すると分散は $1/n_u$ 倍になるので、2 つの項を足して
+である。$c=3^kx$、$p=3^{-k}$ を代入すると
 \begin{equation}
-  n_u\Var[\text{標準}]=(3^{\lvert A\rvert}-1)x^2+\frac{3^{\lvert A\rvert}(1-x^2)}{n_m}
+  \Var\bigl[\mathbb E[\bar X\mid u]\bigr]=3^{2k}x^2\cdot3^{-k}\bigl(1-3^{-k}\bigr)=(3^{k}-1)x^2
+\end{equation}
+を得る。論文では、当たりか外れかで値が決まることから、これを\emph{基底のくじ}の項と呼んでいる。この項は $n_m$ を含まない。設定を 1 つ選んだ時点で当たりか外れかは決まっており、その設定で何回測っても変わらないからである。この揺らぎを減らすには、設定の数 $n_u$ を増やすしかない。
+
+\subsubsection*{検算:2 乗の平均から直接求める}
+
+同じ結果は、全分散の公式を使わずに $\Var[\bar X]=\mathbb E[\bar X^2]-x^2$ から直接も求められる($\mathbb E[\bar X]=x$ は第 2.3 節で示した)。外れでは $\bar X^2=0$、当たりでは $\bar X^2=3^{2k}\bar m^2$ で、$\mathbb E[\bar m^2\mid\text{当たり}]=\Var[\bar m\mid\text{当たり}]+x^2$ なので
+\begin{equation}
+  \mathbb E[\bar X^2]=p\cdot3^{2k}\Bigl(x^2+\frac{1-x^2}{n_m}\Bigr)=3^kx^2+\frac{3^k(1-x^2)}{n_m}
+\end{equation}
+となる。これから $x^2$ を引くと $(3^k-1)x^2+3^k(1-x^2)/n_m$ となり、上の 2 項の和に一致する。
+
+\subsubsection*{数値で見た 2 つの項}
+
+第 3.3 節と同じ $x=-0.600$、$k=2$、$n_m=100$ の場合に、それぞれの量を表\ref{tab:breakdown}に示す。当たりのとき、推定値は平均 $-5.4$ のまわりに標準偏差 $\sqrt{0.518}=0.72$ 程度で揺らぐ。外れのときは常に 0 である。推定値の揺らぎの大部分は、当たりで $-5.4$、外れで 0 という 2 つの値の間を行き来することから来ていて、当たりの中でのショットの揺らぎは小さい。
+
+\begin{table}[h]
+  \centering
+  \caption{$x=-0.600$、$k=\lvert A\rvert=2$、$n_m=100$ での、1 つの設定の推定値 $\bar X$ の内訳。}
+  \label{tab:breakdown}
+  \begin{tabular}{lccc}
+    \toprule
+    & 確率 & $\mathbb E[\bar X\mid u]$ & $\Var[\bar X\mid u]$\\
+    \midrule
+    当たり & $1/9$ & $9x=-5.40$ & $81\times0.640/100=0.518$\\
+    外れ & $8/9$ & $0$ & $0$\\
+    \midrule
+    \multicolumn{4}{l}{第 1 項(ショット雑音)$=\tfrac19\times0.518=0.058$}\\
+    \multicolumn{4}{l}{第 2 項(基底のくじ)$=5.40^2\times\tfrac19\times\tfrac89=2.88=(9-1)\times0.360$}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection*{$n_u$ 個の設定で平均する}
+
+実際の推定値は、$n_u$ 個の設定それぞれの $\bar X(u^{(r)})$ を平均したものである。設定は独立に選ばれ、各設定の測定も独立なので、$\bar X(u^{(1)}),\dots,\bar X(u^{(n_u)})$ は独立で同じ分布に従う。したがって、その平均の分散は 1 個の分散の $1/n_u$ 倍である。両辺に $n_u$ を掛けた形で書くと
+\begin{equation}
+  n_u\Var[\text{標準}]=(3^{k}-1)x^2+\frac{3^{k}(1-x^2)}{n_m}
   \label{eq:var-std}
 \end{equation}
-を得る。これが論文の式 (2.7) である。
+を得る($k=\lvert A\rvert$)。これが論文の式 (2.7) である。左辺に $n_u$ を掛けているのは、右辺を設定の数によらない形にするためである。
 
 \subsection{どちらの項が大きいか}
 
@@ -284,11 +364,12 @@ Common randomized measurements(CRM)法\cite{vermersch2024}では、古典計算�
 となる。分散低減率の逆数は、近似参照状態の相対誤差による部分 $\varepsilon^2$ と、ショット雑音による部分 $1/G_{\max}$ の和である。したがって $G$ は、$1/\varepsilon^2$ と $G_{\max}$ のうち小さい方でおおよそ決まる。近似参照状態の誤差が十分小さければ天井に達し、そうでなければ $1/\varepsilon^2$ で頭打ちになる。
 
 \paragraph{数値例}
-第3節と同じオンサイト相関($x=-0.600$、$\lvert A\rvert=2$)で、近似参照状態の質と $n_m$ を変えたときの値を表 1 に示す。$G_{\max}$ と $G$ は式\eqref{eq:gmax}と\eqref{eq:gain}から計算した値で、論文の第 3.1 節の値と一致する。$\chi_p=4$ の近似参照状態は相対誤差が $\varepsilon=0.057$ なので $1/\varepsilon^2=311$ である。$n_m=100$ では天井 $50.9$ の方が小さいので $G=43.9$ は天井に近いが、$n_m=1000$ では天井 $500$ が $1/\varepsilon^2$ を上回るので、$G=192$ にとどまる。
+第3節と同じオンサイト相関($x=-0.600$、$\lvert A\rvert=2$)で、近似参照状態の質と $n_m$ を変えたときの値を表\ref{tab:gain}に示す。$G_{\max}$ と $G$ は式\eqref{eq:gmax}と\eqref{eq:gain}から計算した値で、論文の第 3.1 節の値と一致する。$\chi_p=4$ の近似参照状態は相対誤差が $\varepsilon=0.057$ なので $1/\varepsilon^2=311$ である。$n_m=100$ では天井 $50.9$ の方が小さいので $G=43.9$ は天井に近いが、$n_m=1000$ では天井 $500$ が $1/\varepsilon^2$ を上回るので、$G=192$ にとどまる。
 
 \begin{table}[h]
   \centering
   \caption{オンサイト $Z_\up Z_\dn$($L=8$、$U=4$ の 1 次元鎖、$x=-0.600$)の分散低減率。$\chi_p$ は近似参照状態に使った切断 MPS の結合次元。データ:\texttt{crm\_sweep\_nm.tsv}。}
+  \label{tab:gain}
   \begin{tabular}{lccc}
     \toprule
     & $n_m=1$ & $n_m=100$ & $n_m=1000$\\
