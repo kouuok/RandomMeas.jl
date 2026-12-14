@@ -3,7 +3,7 @@
 \label{app:repro}
 % =====================================================================
 
-本論文の数値を出したスクリプトとデータは、リポジトリの \texttt{examples/tatsuyama/} にある。重い計算(DMRG、大規模なサンプリング)は研究室の計算機クラスター(PBS)で実行した。
+本論文の数値の計算に用いたスクリプトとデータは、リポジトリの \texttt{examples/tatsuyama/} に置かれている。計算量の大きい計算(DMRG、大規模な標本抽出)は、研究室の計算機クラスター(PBS)で実行した。
 
 \begin{center}\small
 \begin{tabular}{@{}p{0.34\linewidth}p{0.58\linewidth}@{}}
@@ -11,7 +11,7 @@
 内容 & スクリプト / データ \\
 \midrule
 和の観測量の厳密な分散 & \texttt{crm\_pauli\_sum\_variance.py}、\texttt{crm\_exact\_gain.jl} \\
-厳密な目標状態の 80 系の総当たり(図\ref{fig:indicators}) & \texttt{crm\_2d\_ed\_fid\_table.jl} / \texttt{crm\_edfid\_all.tsv} \\
+厳密な目標状態が得られる 80 系の全計算(図\ref{fig:indicators}) & \texttt{crm\_2d\_ed\_fid\_table.jl} / \texttt{crm\_edfid\_all.tsv} \\
 系の長さ $L=8$〜$128$(図\ref{fig:size}) & \texttt{crm\_site\_resolved.jl} / \texttt{crm\_site\_resolved\_results.tsv} \\
 $n_m$ 依存性(図\ref{fig:nm}) & \texttt{crm\_param\_sweep.jl} / \texttt{crm\_sweep\_nm.tsv} \\
 近似参照状態の比較(図\ref{fig:priorsU}、表\ref{tab:sumobs}) & \texttt{crm\_varsym\_compare.py} / \texttt{crm\_varsym\_compare.out}、\texttt{crm\_mps\_lowchi.jl} \\

@@ -44,7 +44,7 @@ for k, chi in enumerate(chis):
     ax[2].plot(t.L, t.G_theo, linestyle=LS[k], marker=MK[k], color=C[k], lw=1.5, ms=4.5)
 for j, obs in ((1, "ZZ onsite"), (2, "ZZ up-up r=1")):
     t = s[(s.observable == obs) & (s.chi_prior == 32)].sort_values("L")
-    ax[j].plot(t.L, gmax(t.true.values), ":", color=INK2, lw=1.0, label="天井 $G_{\\max}$")
+    ax[j].plot(t.L, gmax(t.true.values), ":", color=INK2, lw=1.0, label="上限値 $G_{\\max}$")
 for a in ax:
     a.set_xscale("log", base=2); a.set_xticks(Ls, [str(L) for L in Ls]); a.set_xlabel("系の長さ $L$")
     a.set_yscale("log")
@@ -74,7 +74,7 @@ for j, (expr, xl, ttl) in enumerate(xs):
     ax[j].set_xscale("log"); ax[j].set_yscale("log")
     ax[j].set_xlim(1e-9, 3); ax[j].set_ylim(1e-9, 3)
     ax[j].set_xlabel(xl); ax[j].set_title(ttl, loc="left", fontsize=9)
-ax[0].set_ylabel("外れ $|\\Delta|$")
+ax[0].set_ylabel("期待値誤差 $|\\Delta|$")
 ax[2].plot([1e-9, 3], [1e-9, 3], "-", color=INK2, lw=0.8, label="$|\\Delta|=2D_A$")
 h, l = ax[2].get_legend_handles_labels()
 fig.legend(h, l, loc="outside lower center", ncol=4, fontsize=8, markerscale=2)
@@ -101,7 +101,7 @@ fig, ax = plt.subplots(1, 2, figsize=(6.6, 3.2), constrained_layout=True)
 for j, (obs_ed, obs_out, ttl) in enumerate([("ZZ onsite", "オンサイト ZZ", "(a) オンサイト $Z_\\uparrow Z_\\downarrow$(電荷)"),
                                            ("ZZ up-up nb", "隣接 Z↑Z↑", "(b) 隣接 $Z_\\uparrow Z_\\uparrow$(スピン)")]):
     a = ax[j]
-    a.plot(Us, edmed(obs_ed, "UHF", "G_max"), ":", color=INK2, lw=1.0, label="天井 $G_{\\max}$")
+    a.plot(Us, edmed(obs_ed, "UHF", "G_max"), ":", color=INK2, lw=1.0, label="上限値 $G_{\\max}$")
     a.plot(Us, edmed(obs_ed, "UHF"), linestyle=LS[0], marker=MK[0], color=C[0], lw=1.5, ms=4.5, label="UHF")
     a.plot(Us, [med[(obs_out, U, "UHF-sym")] for U in Us], linestyle=LS[1], marker=MK[1], color=C[1], lw=1.5, ms=4.5, label="UHF-sym")
     a.plot(Us, edmed(obs_ed, "chi4"), linestyle=LS[2], marker=MK[2], color=C[2], lw=1.5, ms=4.5, label="切断 MPS($\\chi=4$)")

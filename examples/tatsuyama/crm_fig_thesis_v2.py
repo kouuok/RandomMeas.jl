@@ -71,7 +71,7 @@ for k, (obs, chi, lab) in enumerate([("ZZ onsite(i0)", 32, "オンサイト $ZZ$
     x, d = float(sel[0]["true"]), float(sel[0]["Delta"])
     a.plot(nmc, gain(x, d, 2, nmc), LS[k], color=C[k], lw=1.5, label=lab)
     if k == 0:
-        a.plot(nmc, gain(x, 0.0, 2, nmc), ":", color="#52514e", lw=1.0, label="天井 $G_{\\max}$(オンサイト $ZZ$)")
+        a.plot(nmc, gain(x, 0.0, 2, nmc), ":", color="#52514e", lw=1.0, label="上限値 $G_{\\max}$(オンサイト $ZZ$)")
     nm = np.array([int(r["nm"]) for r in sel]); ge = np.array([float(r["G_emp"]) for r in sel])
     err = np.array([np.sqrt(4/(nrep(m) - 1)) for m in nm])
     a.errorbar(nm, ge, yerr=[ge*(1 - np.exp(-err)), ge*(np.exp(err) - 1)], fmt=MK[k], color=C[k],
