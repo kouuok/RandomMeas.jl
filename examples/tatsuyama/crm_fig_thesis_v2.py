@@ -64,18 +64,18 @@ def gain(x, d, nA, nm):
     return (K*x*x + vs)/(K*d*d + vs)
 nmc = np.logspace(0, 3, 200)
 fig, a = plt.subplots(1, 1, figsize=(3.9, 3.5), constrained_layout=True)
-for k, (obs, chi, lab) in enumerate([("ZZ onsite(i0)", 32, "オンサイト $ZZ$($\\chi_p=32$)"),
-                                      ("ZZ onsite(i0)", 4, "オンサイト $ZZ$($\\chi_p=4$)"),
+for k, (obs, chi, lab) in enumerate([("ZZ onsite(i0)", 32, "オンサイト $Z_\\uparrow Z_\\downarrow$($\\chi_p=32$)"),
+                                      ("ZZ onsite(i0)", 4, "オンサイト $Z_\\uparrow Z_\\downarrow$($\\chi_p=4$)"),
                                       ("ZZ up-up r=1", 32, "隣接 $Z_\\uparrow Z_\\uparrow$($\\chi_p=32$)")]):
     sel = [r for r in nmr if r["observable"] == obs and int(r["chi_prior"]) == chi]
     x, d = float(sel[0]["true"]), float(sel[0]["Delta"])
     a.plot(nmc, gain(x, d, 2, nmc), LS[k], color=C[k], lw=1.5, label=lab)
     if k == 0:
-        a.plot(nmc, gain(x, 0.0, 2, nmc), ":", color="#52514e", lw=1.0, label="上限値 $G_{\\max}$(オンサイト $ZZ$)")
+        a.plot(nmc, gain(x, 0.0, 2, nmc), ":", color="#52514e", lw=1.0, label="上限値 $G_{\\max}$(オンサイト $Z_\\uparrow Z_\\downarrow$)")
     nm = np.array([int(r["nm"]) for r in sel]); ge = np.array([float(r["G_emp"]) for r in sel])
-    err = np.array([np.sqrt(4/(nrep(m) - 1)) for m in nm])
-    a.errorbar(nm, ge, yerr=[ge*(1 - np.exp(-err)), ge*(np.exp(err) - 1)], fmt=MK[k], color=C[k],
-               ms=4, mfc="white", mew=1.2, elinewidth=0.8, capsize=0)
+    # 誤差棒は掲載しない。sqrt(4/(n_rep-1)) は標準・CRM の推定量が独立で正規分布に従う場合の近似で、
+    # 実際は同一データから計算するため相関があり、点ごとに過大にも過小にもなる(thesis/review_fig31.md)。
+    a.plot(nm, ge, MK[k], color=C[k], ms=4, mfc="white", mew=1.2)
     for m in (1, 10, 100, 1000):
         print(f"{lab:40s} nm={m:5d} G={gain(x, d, 2, m):8.2f} Gmax={gain(x, 0.0, 2, m):8.2f} x={x:.4f} Delta={d:.2e}")
 a.set_xscale("log"); a.set_yscale("log")
