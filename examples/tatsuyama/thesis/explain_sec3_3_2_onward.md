@@ -38,6 +38,126 @@
 $$\Delta=\mathrm{Tr}[P(\rho-\sigma)]=\mathrm{Tr}[P(\rho_A-\sigma_A)]$$
 です。**$\Delta$ は差の行列 $X\equiv\rho_A-\sigma_A$ だけで決まります。** 以下では、この $X$ を何度も使います。
 
+ノルムについて自信がなければ、先に次の「準備」の節を読んでください。知っていれば第1章に進んでかまいません。
+
+---
+
+## 準備 ノルムの定義と性質
+
+第3.3節は「ノルム」という言葉を前提にしています。ここでは、この資料と論文を読むのに必要な範囲で、定義から順に説明します。ベクトルの場合から始め、行列の場合に進みます。
+
+### N.1 ノルムとは:「大きさ」を 1 つの数で表す関数
+
+ノルムとは、ベクトルや行列 $X$ に 0 以上の数 $\lVert X\rVert$ を対応させる関数で、次の 3 つの性質を満たすものです。
+
+1. **正値性**:$\lVert X\rVert\ge0$ であり、$\lVert X\rVert=0$ となるのは $X=0$ のときだけ。
+2. **定数倍**:どんな数 $c$ についても $\lVert cX\rVert=\lvert c\rvert\,\lVert X\rVert$。特に $\lVert -X\rVert=\lVert X\rVert$(向きを反転させても大きさは同じ)。
+3. **三角不等式**:$\lVert X+Y\rVert\le\lVert X\rVert+\lVert Y\rVert$(寄り道すると遠回りになる)。
+
+ノルムがあれば、2 つのもの $\rho,\sigma$ の**距離**を $\lVert\rho-\sigma\rVert$ で定義できます。トレース距離はこの形の距離です。
+
+「大きさ」の測り方は 1 通りではありません。性質 1〜3 を満たせば、どれもノルムです。
+
+### N.2 ベクトルのノルムの 3 つの例
+
+ベクトル $v=(v_1,\dots,v_n)$ に対して、よく使うノルムが 3 つあります。
+
+| 名前 | 定義 | $v=(3,-4)$ の場合 | 意味 |
+|---|---|---|---|
+| 1-ノルム | $\lVert v\rVert_1=\sum_i\lvert v_i\rvert$ | $3+4=7$ | 成分の絶対値の合計 |
+| 2-ノルム | $\lVert v\rVert_2=\sqrt{\sum_i\lvert v_i\rvert^2}$ | $\sqrt{9+16}=5$ | ふつうの長さ(ピタゴラスの定理) |
+| $\infty$-ノルム | $\lVert v\rVert_\infty=\max_i\lvert v_i\rvert$ | $4$ | いちばん大きい成分の絶対値 |
+
+同じベクトルでも値が違いますが、どれも性質 1〜3 を満たします。一般に $\lVert v\rVert_\infty\le\lVert v\rVert_2\le\lVert v\rVert_1$ です。
+
+### N.3 行列のノルム:固有値の並びにベクトルのノルムを当てはめる
+
+この資料で扱う行列($\rho_A-\sigma_A$ やパウリ文字列 $P$)は、すべて**エルミート行列**です。エルミート行列は、固有値 $\lambda_1,\lambda_2,\dots$(すべて実数)と、互いに直交する長さ 1 の固有ベクトル $\lvert 1\rangle,\lvert 2\rangle,\dots$ を使って
+$$X=\sum_k\lambda_k\lvert k\rangle\langle k\rvert$$
+と書けます(固有値分解。README_basics 2.5 も参照)。
+
+行列のノルムは、**固有値の並び $(\lambda_1,\lambda_2,\dots)$ に、N.2 のベクトルのノルムを当てはめたもの**として定義されます。
+
+| 名前 | 記号 | エルミート行列での定義 | N.2 との対応 |
+|---|---|---|---|
+| トレースノルム | $\lVert X\rVert_1$ | $\sum_k\lvert\lambda_k\rvert$ | 1-ノルム |
+| Hilbert–Schmidt ノルム | $\lVert X\rVert_2$ | $\sqrt{\sum_k\lambda_k^2}=\sqrt{\mathrm{Tr}[X^2]}$ | 2-ノルム |
+| 作用素ノルム | $\lVert X\rVert_\infty$ | $\max_k\lvert\lambda_k\rvert$ | $\infty$-ノルム |
+
+論文の第2.6.4節では、トレースノルムを「$X$ の特異値の和」と書いています。特異値は、エルミートでない行列にも使える一般化で、$X^\dagger X$ の固有値の平方根です。エルミート行列では、**特異値は固有値の絶対値 $\lvert\lambda_k\rvert$ に等しい**ので、上の表の定義と同じです。
+
+**なぜ行列の成分ではなく固有値を使うのか.** 成分は基底(どの向きを軸に選ぶか)によって変わりますが、固有値は基底によりません。2 つの状態の違いの大きさが、人間が選んだ軸によって変わっては困るので、固有値で測ります。
+
+**計算例 1(対角行列).** 1.4 で出てくる $X=\mathrm{diag}(u,-u,-u,u)$ は対角行列なので、対角成分がそのまま固有値です。
+$$\lVert X\rVert_1=4\lvert u\rvert,\qquad\lVert X\rVert_2=2\lvert u\rvert,\qquad\lVert X\rVert_\infty=\lvert u\rvert .$$
+
+**計算例 2(非対角行列).** $X=\begin{pmatrix}0&a\\a&0\end{pmatrix}$($a$ は実数)の固有値は $+a$ と $-a$ です。成分だけを見ると対角成分は 0 ですが、
+$$\lVert X\rVert_1=2\lvert a\rvert,\qquad\lVert X\rVert_\infty=\lvert a\rvert$$
+です。非対角成分もノルムにきちんと寄与します。
+
+**計算例 3(パウリ文字列).** パウリ文字列 $P$ の固有値はすべて $\pm1$ なので、
+$$\lVert P\rVert_\infty=1 .$$
+論文の「その作用素ノルム(固有値の絶対値の最大値)は $\lVert P\rVert_\infty=1$」はこのことです。
+
+### N.4 作用素ノルムのもう 1 つの意味:期待値の最大値
+
+作用素ノルムは「その観測量の期待値が、絶対値でどこまで大きくなりうるか」を表します。長さ 1 のどんなベクトル $\lvert v\rangle$ についても
+$$\lvert\langle v\vert O\vert v\rangle\rvert\le\lVert O\rVert_\infty$$
+が成り立ちます。
+
+**理由.** $\lvert v\rangle$ を $O$ の固有ベクトルで $\lvert v\rangle=\sum_jc_j\lvert j\rangle$ と展開すると($\sum_j\lvert c_j\rvert^2=1$)、
+$$\langle v\vert O\vert v\rangle=\sum_j\mu_j\lvert c_j\rvert^2\qquad(\mu_j\text{ は }O\text{ の固有値})$$
+です。これは固有値 $\mu_j$ を重み $\lvert c_j\rvert^2$ で平均したものなので、最小の固有値と最大の固有値の間に入ります。したがって絶対値は $\max_j\lvert\mu_j\rvert=\lVert O\rVert_\infty$ を超えません。
+
+パウリ文字列なら $-1\le\langle v\vert P\vert v\rangle\le1$ です。これは「測定値が $\pm1$ なら、その平均も $-1$ と $+1$ の間に入る」という当たり前のことを言っています。1.2 の証明ではこの事実を使います。
+
+### N.5 トレース距離
+
+2 つの密度行列の**トレース距離**は
+$$D(\rho,\sigma)=\frac12\lVert\rho-\sigma\rVert_1=\frac12\sum_k\lvert\lambda_k\rvert\qquad(\lambda_k\text{ は }\rho-\sigma\text{ の固有値})$$
+です。台に縮約した $\rho_A,\sigma_A$ で測ったものが $D_A$ です。
+
+- 密度行列はトレースが 1 なので、$\mathrm{Tr}[\rho-\sigma]=\sum_k\lambda_k=0$ です。正の固有値の和と負の固有値の和は、絶対値が等しくなります。正の固有値の和が $D$ そのものです。
+- $D$ は 0 から 1 の値をとります。$\rho=\sigma$ なら 0 です。直交する 2 つの純粋状態(例:$\lvert0\rangle$ と $\lvert1\rangle$)なら、差 $\mathrm{diag}(1,-1)$ の固有値は $\pm1$ なので、$D=\tfrac12(1+1)=1$ です。
+- $\tfrac12$ を付けるのは、最大値を 1 にそろえるためです。
+
+### N.6 Hölder の不等式と双対ノルム(ベクトルで考えると簡単)
+
+論文の式(3.2) で使う 2 つの事実は、ベクトルで考えると直観的に分かります。
+
+**Hölder の不等式(ベクトル版).** 2 つのベクトル $a,b$ について
+$$\Bigl\lvert\sum_ia_ib_i\Bigr\rvert\le\sum_i\lvert a_i\rvert\lvert b_i\rvert\le\bigl(\max_i\lvert a_i\rvert\bigr)\sum_i\lvert b_i\rvert=\lVert a\rVert_\infty\lVert b\rVert_1 .$$
+「各項の重み $a_i$ の絶対値を最大値で置き換えれば、和は大きくなる」というだけのことです。
+
+**行列版.** 同じことが行列でも成り立ちます。
+$$\lvert\mathrm{Tr}[OX]\rvert\le\lVert O\rVert_\infty\lVert X\rVert_1 .$$
+$O=P$、$X=\rho_A-\sigma_A$ とすると、$\lVert P\rVert_\infty=1$ より $\lvert\Delta\rvert\le\lVert\rho_A-\sigma_A\rVert_1=2D_A$ です。行列版の証明は 1.2 で、固有値分解と N.4 を使って行います。
+
+**双対ノルム(ベクトル版).** 上の不等式で等号を作るには、$a_i=\mathrm{sign}(b_i)$($b_i$ が正なら $+1$、負なら $-1$)と選べばよく、そのとき $\sum_ia_ib_i=\sum_i\lvert b_i\rvert$ です。したがって
+$$\lVert b\rVert_1=\max_{\lVert a\rVert_\infty\le1}\sum_ia_ib_i$$
+です。つまり「**1-ノルムは、$\infty$-ノルムが 1 以下のベクトルとの内積の最大値**」として書けます。このように一方のノルムで他方を表せる関係を、**双対**であるといいます。
+
+**行列版.** 同様に
+$$\lVert X\rVert_1=\max_{\lVert O\rVert_\infty\le1}\mathrm{Tr}[OX]$$
+です(論文の「トレースノルムは作用素ノルムの双対ノルム」)。物理の言葉に直すと、「**期待値の絶対値が 1 を超えないすべての観測量の中で、期待値の差がいちばん大きくなるもの**を選ぶと、その差がちょうど $\lVert\rho_A-\sigma_A\rVert_1=2D_A$ になる」という意味です。最大を与える観測量は $O=\sum_k\mathrm{sign}(\lambda_k)\lvert k\rangle\langle k\rvert$ です(ベクトル版の $a_i=\mathrm{sign}(b_i)$ に対応します)。1.3 でこれを使います。
+
+### N.7 線形汎関数とノルムの違い
+
+2.4 の表で使う「線形汎関数」という言葉もここで定義しておきます。
+
+行列 $X$ に数を対応させる関数 $f$ が**線形汎関数**であるとは、
+$$f(aX+bY)=af(X)+bf(Y)$$
+が成り立つことです。$\Delta=\mathrm{Tr}[PX]$ は線形汎関数です。
+
+| | 線形汎関数($\Delta=\mathrm{Tr}[PX]$) | ノルム($\lVert X\rVert_1$) |
+|---|---|---|
+| 符号 | 正にも負にもなる | 常に 0 以上 |
+| $X\to-X$ | $f(-X)=-f(X)$(符号が反転) | $\lVert -X\rVert=\lVert X\rVert$(変わらない) |
+| 何を拾うか | $P$ の「方向」のずれだけ。$P$ と関係ない方向のずれには 0 を返す | どの方向のずれも合計する |
+| $X\neq0$ でも 0 になるか | なりうる | ならない(性質 1) |
+
+$1-F_A$ はどちらでもありません。そもそも $1-F_A$ は差 $X$ だけでは決まらず、$\rho_A$ と $\sigma_A$ のそれぞれに依存します(2.2 の式で、分母に $p_k$ が入っていることに対応します)。$X$ の 1 次式でもないので線形汎関数ではなく、$X$ の大きさを測るノルムでもありません。2.2 で見るように、$X$ が小さいとき $1-F_A$ は $X$ の 2 次から始まります。
+
 ---
 
 ## 1. 第3.3.2節 トレース距離による期待値誤差の最良の上界
@@ -51,7 +171,7 @@ $$\Delta=\mathrm{Tr}[P(\rho-\sigma)]=\mathrm{Tr}[P(\rho_A-\sigma_A)]$$
 
 ### 1.2 不等式 $\lvert\Delta\rvert\le2D_A$ の証明(Hölder の不等式を使わない版)
 
-論文では Hölder の不等式で一言で済ませていますが、固有値分解を使えば手で確かめられます。
+論文では Hölder の不等式(N.6)で一言で済ませていますが、固有値分解を使えば手で確かめられます。
 
 **準備.** $X=\rho_A-\sigma_A$ はエルミート行列なので、固有値 $\lambda_k$(実数)と正規直交な固有ベクトル $\lvert k\rangle$ で
 $$X=\sum_k\lambda_k\lvert k\rangle\langle k\rvert$$
@@ -59,7 +179,7 @@ $$X=\sum_k\lambda_k\lvert k\rangle\langle k\rvert$$
 
 **計算.**
 $$\Delta=\mathrm{Tr}[PX]=\sum_k\lambda_k\langle k\vert P\vert k\rangle .$$
-$P$ の固有値は $\pm1$ なので、どんな単位ベクトルについても $-1\le\langle k\vert P\vert k\rangle\le1$ です。したがって
+$P$ の固有値は $\pm1$ なので、N.4 より、どんな単位ベクトルについても $-1\le\langle k\vert P\vert k\rangle\le1$ です。したがって
 $$\lvert\Delta\rvert\le\sum_k\lvert\lambda_k\rvert\,\lvert\langle k\vert P\vert k\rangle\rvert\le\sum_k\lvert\lambda_k\rvert=\lVert X\rVert_1=2D_A .$$
 
 **等号の条件.** 2 つ目の「$\le$」が等号になるには、各 $k$ で $\langle k\vert P\vert k\rangle=\mathrm{sign}(\lambda_k)$、つまり「$X$ の固有値が正の方向では $P=+1$、負の方向では $P=-1$」である必要があります。論文の「$P$ の固有値の符号の配置が $\rho_A-\sigma_A$ の固有値の符号の配置と一致するとき」はこの意味です。
@@ -68,7 +188,7 @@ $$\lvert\Delta\rvert\le\sum_k\lvert\lambda_k\rvert\,\lvert\langle k\vert P\vert 
 
 ### 1.3 なぜ「最良」なのか
 
-上の等号条件を逆に読むと、$O\equiv\sum_k\mathrm{sign}(\lambda_k)\lvert k\rangle\langle k\rvert$ という観測量は、固有値が $\pm1$ で、しかも $\mathrm{Tr}[OX]=2D_A$ を満たします。つまり、**「固有値が $\pm1$」という条件を満たす観測量の中には、上界にちょうど届くものが必ずある**ので、上界をこれ以上小さくすることはできません(論文の「双対ノルム」の一文は、このことを言っています)。
+上の等号条件を逆に読むと、$O\equiv\sum_k\mathrm{sign}(\lambda_k)\lvert k\rangle\langle k\rvert$ という観測量は、固有値が $\pm1$ で、しかも $\mathrm{Tr}[OX]=2D_A$ を満たします。つまり、**「固有値が $\pm1$」という条件を満たす観測量の中には、上界にちょうど届くものが必ずある**ので、上界をこれ以上小さくすることはできません(論文の「双対ノルム」の一文は、このことを言っています。N.6 を参照)。
 
 ただし、その $O$ がパウリ文字列になっているとは限りません。$P$ が具体的なパウリ文字列のときに等号が成り立つかは、$X$ の形によります。次の 1.4 は、等号が成り立つ例です。
 
