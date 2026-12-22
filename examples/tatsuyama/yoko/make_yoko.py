@@ -36,7 +36,7 @@ BODY = [
 REFS = ["[1] H.-Y. Huang {i:et al.}, Nat. Phys. {b:16}, 1050 (2020).",
         "[2] B. Vermersch {i:et al.}, PRX Quantum {b:5}, 010352 (2024)."]
 
-MINCHO, TIMES = "MS 明朝", "Times New Roman"
+MINCHO, TIMES = "ＭＳ 明朝", "Times New Roman"
 
 def set_font(run, size, bold=False):
     run.font.name = TIMES; run.font.size = Pt(size); run.font.bold = bold
