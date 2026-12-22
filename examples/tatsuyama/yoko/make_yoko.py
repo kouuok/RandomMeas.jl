@@ -12,7 +12,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 
 TITLE = ["近似的な参照状態を用いたランダム測定による", "ハバード模型の局所物理量の効率的な推定"]
-AUTHOR = "龍山 昊平　〇〇研究室（物理学専攻）"   # 研究室名は要確認
+AUTHOR = "龍山 昊平　凝縮系量子計算グループ（物理学専攻）"
 
 BODY = [
     "量子計算機で生成した多体量子状態の物理量を推定するには、多数の測定が必要となる。"
