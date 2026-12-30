@@ -1,7 +1,7 @@
 """図 3.1〜3.4 のスライド(計 4 枚)を 1 つのファイルにまとめる。
 fig31_nm.pptx と fig32_34.pptx の中身をそのまま写すので、2 つのファイルでの手直しは引き継がれる。
 変更点は 2 つ: 各スライドの左上に図番号を付け、図 3.1 のタイトルの文字を他の 3 枚(26 pt)にそろえる。
-出力: fig31_34.pptx。手で編集した fig31_34.pptx を上書きするので、編集後は再実行しないこと。
+出力: fig31_34_1d.pptx(1 次元の 56 系に絞った版。以前の fig31_34.pptx は残す)。手で編集した fig31_34_1d.pptx を上書きするので、編集後は再実行しないこと。
 """
 import copy, io
 from pathlib import Path
@@ -27,5 +27,5 @@ for r in prs.slides[0].shapes.title.text_frame.paragraphs[0].runs:
 prs.slides[0].shapes.title.height = Inches(0.8)
 for k, s in enumerate(prs.slides, 1):
     textbox(s, 0.5, 0.08, 3, 0.3, [[(f"図 3.{k}", 12, True, MUTED)]], "図番号")
-prs.save(HERE / "fig31_34.pptx")
+prs.save(HERE / "fig31_34_1d.pptx")
 print("saved", len(prs.slides), "slides")
