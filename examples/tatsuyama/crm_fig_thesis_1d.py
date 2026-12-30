@@ -1,5 +1,5 @@
 """
-図 3.3・図 3.4 の 1 次元版の試作。既存の計算結果のファイルだけから描く(新しい数値計算はしない)。
+図 3.3・図 3.4 の 1 次元版。既存の計算結果のファイルだけから描く(新しい数値計算はしない)。
   1 次元の 56 系(14 通りの鎖 × U=2,4,8,12)だけを使う。元の図は crm_fig_thesis_v3.py が描く。
   図 3.3 には、忠実度から得られる上界 2*sqrt(1-F)、2*sqrt(1-F_A) の線も加えた。
   データ: crm_edfid_all.tsv(dim=1D、exact=yes)、crm_varsym_compare_1d.out(crm_varsym_compare_1d.py の出力)
@@ -33,8 +33,8 @@ groups = [("オンサイト $Z_\\uparrow Z_\\downarrow$(切断 MPS)", (d.observa
           ("オンサイト $Z_\\uparrow Z_\\downarrow$(UHF)", (d.observable == "ZZ onsite") & (d.prior == "UHF"), 1, "s"),
           ("隣接 $Z_\\uparrow Z_\\uparrow$(全種類)", (d.observable == "ZZ up-up nb"), 2, "^")]
 xs = [("1 - global_fid", "$1-F$(大域的)", "(a) 大域的な忠実度"),
-      ("1 - F_supp", "$1-F_A$(台に縮約)", "(b) 局所的な忠実度"),
-      ("2*D_supp", "$2D_A$(台に縮約)", "(c) 局所的なトレース距離")]
+      ("1 - F_supp", "$1-F_A$(部分系 $A$)", "(b) 局所的な忠実度"),
+      ("2*D_supp", "$2D_A$(部分系 $A$)", "(c) 局所的なトレース距離")]
 fig, ax = plt.subplots(1, 3, figsize=(7.4, 3.2), constrained_layout=True)
 for j, (expr, xl, ttl) in enumerate(xs):
     xv = d.eval(expr).clip(lower=1e-9)
